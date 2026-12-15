@@ -4,7 +4,6 @@ import Icon from "./Icon.jsx";
 import { getUser } from "../utils/storage.js";
 import { readStorage } from "../utils/storage.js";
 import "../styles/theme.css";
-import { HEADER_PAGES } from "./layout/menuData.js";
 import "./SiteMenu.css";
 
 const PAGES = [
@@ -19,7 +18,11 @@ const PAGES = [
   - Move the mouse onto the round button: it widens, the bars turn into an X and the menu opens.
   - Move away: it closes after a short pause (so a shaky mouse doesn't close it).
   - Touch screens and keyboards: click / Enter toggles it, Escape closes it.
+  - With a mouse, the button slides out of sight when the cursor has been still for a moment,
+    and slides back as soon as the cursor moves. It never hides while the menu is open or hovered.
 */
+const HIDE_AFTER_MS = 2500;
+
 export default function SiteMenu() {
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState(getUser);
@@ -27,6 +30,10 @@ export default function SiteMenu() {
   const location = useLocation();
   const closeTimer = useRef(null);
   const root = useRef(null);
+  const [awake, setAwake] = useState(true);   // false = button is tucked away
+  const hovering = useRef(false);             // cursor is on the button or the panel
+  const openRef = useRef(false);              // mirrors `open` for the timer callback
+  const idleTimer = useRef(null);
 
   // Cart and wishlist numbers stay up to date from any page
   useEffect(() => {
@@ -44,6 +51,34 @@ export default function SiteMenu() {
   }, [location.pathname]);
 
   useEffect(() => setOpen(false), [location.pathname]);
+  useEffect(() => { openRef.current = open; }, [open]);
+
+  // Show the button when the cursor moves, hide it again after a short pause.
+  useEffect(() => {
+    // Touch screens have no cursor to track, so the button simply stays visible there.
+    if (window.matchMedia("(hover: none)").matches) return;
+
+    const startTimer = () => {
+      clearTimeout(idleTimer.current);
+      idleTimer.current = setTimeout(() => {
+        if (!openRef.current && !hovering.current && !root.current?.contains(document.activeElement)) {
+          setAwake(false);
+        }
+      }, HIDE_AFTER_MS);
+    };
+    const wake = () => { setAwake(true); startTimer(); };
+
+    startTimer();
+    window.addEventListener("mousemove", wake, { passive: true });
+    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("keydown", wake);
+    return () => {
+      clearTimeout(idleTimer.current);
+      window.removeEventListener("mousemove", wake);
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("keydown", wake);
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -59,8 +94,8 @@ export default function SiteMenu() {
 
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 
-  const openNow = () => { clearTimeout(closeTimer.current); setOpen(true); };
-  const closeSoon = () => { closeTimer.current = setTimeout(() => setOpen(false), 250); };
+  const openNow = () => { hovering.current = true; clearTimeout(closeTimer.current); setAwake(true); setOpen(true); };
+  const closeSoon = () => { hovering.current = false; closeTimer.current = setTimeout(() => setOpen(false), 250); };
 
   const logout = () => {
     localStorage.removeItem("user");
@@ -71,10 +106,8 @@ export default function SiteMenu() {
   let step = 0; // makes each menu row slide in a moment after the one above it
   const row = () => ({ style: { "--i": step++ } });
 
-  if (HEADER_PAGES.includes(location.pathname)) return null; // these pages have the menu in their header
-
   return (
-    <div ref={root} className={`sm ${open ? "open" : ""}`} onMouseEnter={openNow} onMouseLeave={closeSoon}>
+    <div ref={root} className={`sm ${open ? "open" : ""} ${awake ? "" : "tucked"}`} onMouseEnter={openNow} onMouseLeave={closeSoon}>
       <nav className="sm-panel" aria-label="Site menu" aria-hidden={!open}>
         <p className="sm-title">Pages</p>
         {PAGES.map((p) => (

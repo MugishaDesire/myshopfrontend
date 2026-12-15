@@ -202,7 +202,7 @@ useEffect(() => {
               <>
                 <section className="ud-hero">
                   <div>
-                    <h2>Welcome back, {firstName}! 👋</h2>
+                    <h2>Welcome back, {firstName}! </h2>
                     <p>Track your orders and discover new products.</p>
                   </div>
                   <button onClick={() => goTo("shop")}>Start Shopping →</button>
