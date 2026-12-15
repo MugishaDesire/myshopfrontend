@@ -172,8 +172,8 @@ export default function Profile() {
     if (/[0-9]/.test(pw)) score++;
     if (/[^A-Za-z0-9]/.test(pw)) score++;
     if (score <= 1) return { label: "Weak", color: "#ef4444", width: "20%" };
-    if (score === 2) return { label: "Fair", color: "#f59e0b", width: "45%" };
-    if (score === 3) return { label: "Good", color: "#3b82f6", width: "65%" };
+    if (score === 2) return { label: "Fair", color: "#4318d1", width: "45%" };
+    if (score === 3) return { label: "Good", color: "#4318d1", width: "65%" };
     if (score === 4) return { label: "Strong", color: "#10b981", width: "85%" };
     return { label: "Very Strong", color: "#059669", width: "100%" };
   };
@@ -577,14 +577,14 @@ export default function Profile() {
 
         .profile-page {
           min-height: 100vh;
-          background: #f0f4f8;
+          background: #ececf7;
           font-family: 'DM Sans', sans-serif;
         }
 
         /* ── NAV ── */
         .profile-nav {
           background: white;
-          border-bottom: 1px solid #e2e8f0;
+          border-bottom: 1px solid #ddddf0;
           position: sticky;
           top: 0;
           z-index: 100;
@@ -601,7 +601,7 @@ export default function Profile() {
         }
         .nav-back {
           text-decoration: none;
-          color: #3b82f6;
+          color: #4318d1;
           font-weight: 600;
           font-size: 0.9rem;
           display: flex;
@@ -613,7 +613,7 @@ export default function Profile() {
         .nav-brand {
           font-family: 'DM Serif Display', serif;
           font-size: 1.4rem;
-          color: #1e293b;
+          color: #161c43;
           letter-spacing: -0.5px;
         }
         .nav-logout {
@@ -649,12 +649,12 @@ export default function Profile() {
           top: 80px;
         }
         .avatar-card {
-          background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+          background: linear-gradient(135deg, #4318d1 0%, #4318d1 100%);
           border-radius: 20px;
           padding: 2rem 1.5rem;
           text-align: center;
-          color: white;
-          box-shadow: 0 10px 30px rgba(59,130,246,0.3);
+          color: #ffffff;
+          box-shadow: 0 10px 30px rgba(67,24,209,0.3);
         }
         .avatar-ring {
           width: 80px;
@@ -677,7 +677,7 @@ export default function Profile() {
           justify-content: center;
           font-size: 1.5rem;
           font-weight: 700;
-          color: #1e40af;
+          color: #4318d1;
           font-family: 'DM Serif Display', serif;
         }
         .sidebar-name {
@@ -727,33 +727,33 @@ export default function Profile() {
           padding: 1rem 1.25rem;
           background: none;
           border: none;
-          border-bottom: 1px solid #f1f5f9;
+          border-bottom: 1px solid #edeef8;
           text-align: left;
           cursor: pointer;
           font-size: 0.9rem;
           font-weight: 500;
-          color: #475569;
+          color: #4b4e65;
           transition: all 0.2s;
           font-family: 'DM Sans', sans-serif;
         }
         .sidebar-link:last-child { border-bottom: none; }
-        .sidebar-link:hover { background: #f8fafc; color: #1e293b; }
+        .sidebar-link:hover { background: #f1f1fb; color: #161c43; }
         .sidebar-link.active {
-          background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-          color: #1d4ed8;
+          background: linear-gradient(135deg, #f0f1f9 0%, #e2e2f2 100%);
+          color: #4318d1;
           font-weight: 600;
-          border-left: 3px solid #3b82f6;
+          border-left: 3px solid #6d3df0;
         }
         .link-icon { font-size: 1.1rem; }
-        .link-arrow { margin-left: auto; font-size: 1.2rem; color: #cbd5e1; }
-        .sidebar-link.active .link-arrow { color: #3b82f6; }
+        .link-arrow { margin-left: auto; font-size: 1.2rem; color: #cdcedf; }
+        .sidebar-link.active .link-arrow { color: #4318d1; }
         .back-to-dash {
           display: flex;
           align-items: center;
           justify-content: center;
           gap: 0.5rem;
           text-decoration: none;
-          color: #64748b;
+          color: #666a89;
           font-size: 0.875rem;
           font-weight: 500;
           padding: 0.75rem;
@@ -762,7 +762,7 @@ export default function Profile() {
           transition: all 0.2s;
           box-shadow: 0 2px 8px rgba(0,0,0,0.04);
         }
-        .back-to-dash:hover { background: #f1f5f9; color: #1e293b; }
+        .back-to-dash:hover { background: #edeef8; color: #161c43; }
 
         /* ── MAIN PANEL ── */
         .profile-main {
@@ -785,17 +785,17 @@ export default function Profile() {
           align-items: flex-start;
           justify-content: space-between;
           margin-bottom: 2rem;
-          border-bottom: 1px solid #f1f5f9;
+          border-bottom: 1px solid #edeef8;
           padding-bottom: 1.5rem;
         }
         .panel-title {
           font-family: 'DM Serif Display', serif;
           font-size: 1.6rem;
-          color: #1e293b;
+          color: #161c43;
           margin-bottom: 0.25rem;
         }
         .panel-subtitle {
-          color: #64748b;
+          color: #666a89;
           font-size: 0.875rem;
         }
 
@@ -831,7 +831,7 @@ export default function Profile() {
         .form-group label {
           font-size: 0.85rem;
           font-weight: 600;
-          color: #374151;
+          color: #2a315e;
           letter-spacing: 0.02em;
         }
         .req { color: #ef4444; }
@@ -850,19 +850,19 @@ export default function Profile() {
         .input-wrap input {
           width: 100%;
           padding: 0.8rem 1rem 0.8rem 2.6rem;
-          border: 2px solid #e2e8f0;
+          border: 2px solid #ddddf0;
           border-radius: 10px;
           font-size: 0.95rem;
           font-family: 'DM Sans', sans-serif;
-          color: #1e293b;
-          background: #fafafa;
+          color: #161c43;
+          background: #f7f7fd;
           transition: all 0.2s;
           outline: none;
         }
         .input-wrap input:focus {
-          border-color: #3b82f6;
+          border-color: #6d3df0;
           background: white;
-          box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+          box-shadow: 0 0 0 3px rgba(67,24,209,0.1);
         }
         .input-wrap input.error {
           border-color: #ef4444;
@@ -899,7 +899,7 @@ export default function Profile() {
         .strength-bar {
           flex: 1;
           height: 6px;
-          background: #e2e8f0;
+          background: #ddddf0;
           border-radius: 3px;
           overflow: hidden;
         }
@@ -936,8 +936,8 @@ export default function Profile() {
           display: flex;
           flex-direction: column;
           gap: 0.2rem;
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
+          background: #f1f1fb;
+          border: 1px solid #ddddf0;
           border-radius: 10px;
           padding: 0.6rem 1rem;
         }
@@ -945,27 +945,27 @@ export default function Profile() {
           font-size: 0.72rem;
           text-transform: uppercase;
           letter-spacing: 0.08em;
-          color: #94a3b8;
+          color: #9294ba;
           font-weight: 600;
         }
         .info-chip-value {
           font-size: 0.875rem;
           font-weight: 600;
-          color: #1e293b;
+          color: #161c43;
         }
         .status-active { color: #059669; }
 
         /* Security tips */
         .security-tips {
           margin: 0 2rem 1.5rem;
-          background: #f0f9ff;
-          border: 1px solid #bae6fd;
+          background: #f0f0f8;
+          border: 1px solid #cacbe8;
           border-radius: 12px;
           padding: 1rem 1.25rem;
         }
         .tips-title {
           font-weight: 700;
-          color: #0369a1;
+          color: #23284d;
           font-size: 0.875rem;
           margin-bottom: 0.6rem;
         }
@@ -977,7 +977,7 @@ export default function Profile() {
         }
         .security-tips ul li {
           font-size: 0.83rem;
-          color: #0c4a6e;
+          color: #262c54;
         }
 
         /* Form actions */
@@ -987,26 +987,26 @@ export default function Profile() {
           justify-content: flex-end;
           margin-top: 1.5rem;
           padding-top: 1.5rem;
-          border-top: 1px solid #f1f5f9;
+          border-top: 1px solid #edeef8;
         }
         .btn-ghost {
           padding: 0.75rem 1.5rem;
           background: none;
-          border: 2px solid #e2e8f0;
+          border: 2px solid #ddddf0;
           border-radius: 10px;
-          color: #64748b;
+          color: #666a89;
           font-weight: 600;
           font-size: 0.9rem;
           cursor: pointer;
           font-family: 'DM Sans', sans-serif;
           transition: all 0.2s;
         }
-        .btn-ghost:hover:not(:disabled) { border-color: #cbd5e1; background: #f8fafc; }
+        .btn-ghost:hover:not(:disabled) { border-color: #cdcedf; background: #f1f1fb; }
         .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
         .btn-save {
           padding: 0.75rem 2rem;
-          background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-          color: white;
+          background: linear-gradient(135deg, #4318d1 0%, #4318d1 100%);
+          color: #ffffff;
           border: none;
           border-radius: 10px;
           font-weight: 700;
@@ -1017,13 +1017,13 @@ export default function Profile() {
           align-items: center;
           gap: 0.5rem;
           transition: all 0.2s;
-          box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+          box-shadow: 0 4px 12px rgba(67,24,209,0.3);
         }
         .btn-save:hover:not(:disabled) {
           transform: translateY(-2px);
-          box-shadow: 0 6px 18px rgba(59,130,246,0.4);
+          box-shadow: 0 6px 18px rgba(67,24,209,0.4);
         }
-        .btn-save:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; }
+        .btn-save:disabled { background: #9294ba; box-shadow: none; cursor: not-allowed; }
         .spinner {
           width: 15px;
           height: 15px;
@@ -1061,15 +1061,15 @@ export default function Profile() {
           align-items: center;
           justify-content: space-between;
           padding: 1.25rem 1.5rem;
-          background: #f8fafc;
-          border: 2px solid #e2e8f0;
+          background: #f1f1fb;
+          border: 2px solid #ddddf0;
           border-radius: 14px;
           gap: 1rem;
           transition: all 0.2s;
         }
         .card-item.default {
-          border-color: #3b82f6;
-          background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
+          border-color: #6d3df0;
+          background: linear-gradient(135deg, #f0f1f9 0%, #f0f0f8 100%);
         }
         .card-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
         .card-left { display: flex; align-items: center; gap: 1rem; }
@@ -1084,15 +1084,15 @@ export default function Profile() {
           font-weight: 800;
           letter-spacing: 0.05em;
         }
-        .card-logo.visa { background: #1a1f71; color: white; }
-        .card-logo.mastercard { background: linear-gradient(135deg, #eb001b, #f79e1b); color: white; }
+        .card-logo.visa { background: #2b3260; color: white; }
+        .card-logo.mastercard { background: linear-gradient(135deg, #eb001b, #4318d1); color: #ffffff; }
         .card-details { display: flex; flex-direction: column; gap: 0.2rem; }
-        .card-number { font-weight: 600; font-size: 0.95rem; color: #1e293b; letter-spacing: 0.05em; }
-        .card-expiry { font-size: 0.8rem; color: #64748b; }
+        .card-number { font-weight: 600; font-size: 0.95rem; color: #161c43; letter-spacing: 0.05em; }
+        .card-expiry { font-size: 0.8rem; color: #666a89; }
         .card-right { display: flex; align-items: center; gap: 0.6rem; }
         .default-badge {
-          background: #dbeafe;
-          color: #1d4ed8;
+          background: #e2e2f2;
+          color: #4318d1;
           font-size: 0.72rem;
           font-weight: 700;
           padding: 0.2rem 0.6rem;
@@ -1110,8 +1110,8 @@ export default function Profile() {
           font-family: 'DM Sans', sans-serif;
           transition: all 0.2s;
         }
-        .card-action.edit { background: #f1f5f9; color: #475569; }
-        .card-action.edit:hover { background: #3b82f6; color: white; }
+        .card-action.edit { background: #edeef8; color: #4b4e65; }
+        .card-action.edit:hover { background: #4318d1; color: #ffffff; }
         .card-action.remove { background: #fee2e2; color: #dc2626; }
         .card-action.remove:hover { background: #dc2626; color: white; }
         .payment-notice {
@@ -1119,12 +1119,12 @@ export default function Profile() {
           display: flex;
           align-items: flex-start;
           gap: 0.75rem;
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
+          background: #f1f1fb;
+          border: 1px solid #ddddf0;
           border-radius: 10px;
           padding: 1rem 1.25rem;
           font-size: 0.83rem;
-          color: #64748b;
+          color: #666a89;
           line-height: 1.5;
         }
         .payment-notice span { font-size: 1.1rem; margin-top: 0.1rem; }
@@ -1137,15 +1137,15 @@ export default function Profile() {
           align-items: center;
           justify-content: center;
           gap: 1rem;
-          background: #f0f4f8;
-          color: #64748b;
+          background: #ececf7;
+          color: #666a89;
           font-family: 'DM Sans', sans-serif;
         }
         .loading-spinner {
           width: 40px;
           height: 40px;
-          border: 3px solid #e2e8f0;
-          border-top-color: #3b82f6;
+          border: 3px solid #ddddf0;
+          border-top-color: #6d3df0;
           border-radius: 50%;
           animation: spin 1s linear infinite;
         }

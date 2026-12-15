@@ -8,7 +8,7 @@ export default function Footer() {
         {/* ── TOP WAVE DIVIDER ── */}
         <div className="footer-wave">
           <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="#0f172a" />
+            <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="#0e122b" />
           </svg>
         </div>
 
@@ -33,7 +33,7 @@ export default function Footer() {
                   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.558 4.118 1.532 5.845L.057 23.5l5.835-1.53A11.945 11.945 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 0 1-5.001-1.37l-.36-.214-3.716.974.992-3.617-.235-.372A9.818 9.818 0 0 1 2.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/></svg>
                 </a>
                 <a href="#" className="social-btn" aria-label="YouTube">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon fill="#0f172a" points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon fill="#0e122b" points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
                 </a>
               </div>
             </div>
@@ -54,11 +54,11 @@ export default function Footer() {
             <div className="footer-col">
               <h4 className="footer-heading">Categories</h4>
               <ul className="footer-links">
-                <li><a href="/category/electronics">⚡ Electronics</a></li>
-                <li><a href="/category/fashion">👗 Fashion</a></li>
-                <li><a href="/category/food">🍽️ Food</a></li>
-                <li><a href="/category/art">🎨 Art</a></li>
-                <li><a href="/category/beauty">💄 Beauty</a></li>
+                <li><a href="/?category=Electronics">⚡ Electronics</a></li>
+                <li><a href="/?category=Fashion">👗 Fashion</a></li>
+                <li><a href="/?category=Food">🍽️ Food</a></li>
+                <li><a href="/?category=Art">🎨 Art</a></li>
+                <li><a href="/?category=Beauty">💄 Beauty</a></li>
               </ul>
             </div>
 
@@ -117,7 +117,7 @@ export default function Footer() {
         .footer-wave {
           display: block;
           line-height: 0;
-          background: #f1f5f9;
+          background: #edeef8;
         }
         .footer-wave svg {
           width: 100%;
@@ -127,7 +127,7 @@ export default function Footer() {
 
         /* Body */
         .footer-body {
-          background: #0f172a;
+          background: #0e122b;
           padding: 3rem 2rem 1.5rem;
         }
 
@@ -151,7 +151,7 @@ export default function Footer() {
           color: white;
           margin-bottom: 1rem;
         }
-        .footer-logo span { color: #f97316; }
+        .footer-logo span { color: #b9a5ff; }
 
         .footer-tagline {
           color: rgba(255,255,255,0.55);
@@ -176,11 +176,11 @@ export default function Footer() {
         }
         .social-btn svg { width: 16px; height: 16px; }
         .social-btn:hover {
-          background: #f97316;
-          border-color: #f97316;
-          color: white;
+          background: #4318d1;
+          border-color: #b9a5ff;
+          color: #ffffff;
           transform: translateY(-2px);
-          box-shadow: 0 6px 16px rgba(249,115,22,0.35);
+          box-shadow: 0 6px 16px rgba(67,24,209,0.35);
         }
 
         /* Headings */
@@ -188,7 +188,7 @@ export default function Footer() {
           font-family: 'Syne', sans-serif;
           font-size: 0.82rem;
           font-weight: 700;
-          color: #f97316;
+          color: #b9a5ff;
           text-transform: uppercase;
           letter-spacing: 0.12em;
           margin: 0 0 1.25rem;
@@ -235,7 +235,7 @@ export default function Footer() {
           color: rgba(255,255,255,0.6);
           transition: color 0.15s;
         }
-        .footer-contact a:hover { color: #f97316; }
+        .footer-contact a:hover { color: #b9a5ff; }
 
         /* Divider */
         .footer-divider {
@@ -273,7 +273,7 @@ export default function Footer() {
           font-size: 0.8rem;
           transition: color 0.15s;
         }
-        .footer-legal a:hover { color: #f97316; }
+        .footer-legal a:hover { color: #b9a5ff; }
         .sep { color: rgba(255,255,255,0.2); font-size: 0.75rem; }
 
         /* Responsive */

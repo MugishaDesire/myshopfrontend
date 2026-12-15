@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import "../styles/auth.css";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import api from "../api/axios.jsx";
 
@@ -344,8 +345,8 @@ const Ulogin = ({ onLogin }) => {
                   
                     <svg width="16" height="16" viewBox="0 0 48 48" style={{ flexShrink: 0 }}>
                       <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                      <path fill="#4318d1" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                      <path fill="#4318d1" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
                       <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
                     </svg>
                     Continue with Google
@@ -387,18 +388,15 @@ const Ulogin = ({ onLogin }) => {
 
       <style>{`
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
         .login-page {
           min-height: 100vh;
-          background: #f0f2f5;
+          background: #eaeaf6;
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
           display: flex;
           align-items: center;
           justify-content: center;
           position: relative;
         }
-
-        /* ── Back link ── */
         .back-to-home {
           position: fixed;
           top: 1.25rem;
@@ -410,22 +408,20 @@ const Ulogin = ({ onLogin }) => {
           align-items: center;
           gap: 6px;
           text-decoration: none;
-          color: #475569;
+          color: #4b4e65;
           font-size: 13px;
           font-weight: 500;
           background: white;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #ddddf0;
           border-radius: 50px;
           padding: 7px 14px;
           transition: all .2s;
         }
         .back-home-link:hover {
-          background: #f8fafc;
-          border-color: #cbd5e1;
-          color: #1e293b;
+          background: #f1f1fb;
+          border-color: #cdcedf;
+          color: #161c43;
         }
-
-        /* ── Card ── */
         .login-container {
           display: flex;
           align-items: center;
@@ -437,7 +433,7 @@ const Ulogin = ({ onLogin }) => {
         .login-card {
           background: white;
           border-radius: 16px;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #ddddf0;
           width: 100%;
           max-width: 420px;
           overflow: hidden;
@@ -451,32 +447,25 @@ const Ulogin = ({ onLogin }) => {
           15%,45%,75% { transform: translateX(-6px); }
           30%,60%,90% { transform: translateX(6px); }
         }
-
-        /* ── Header ── */
         .login-header {
-          background: #1a1f2e;
+          background: #121736;
           padding: 1.5rem 1.75rem 1.35rem;
         }
         .header-inner { display: flex; flex-direction: column; gap: 4px; }
         .logo-wrap { display: flex; align-items: center; gap: 10px; }
         .logo-icon {
           width: 34px; height: 34px;
-          // background: #2563eb;
+          // background: #4318d1;
           border-radius: 8px;
           display: flex; align-items: center; justify-content: center;
           flex-shrink: 0;
         }
-        .logo-text { font-size: 18px; font-weight: 600; color: #f8fafc; letter-spacing: -.3px; }
-        .header-sub { font-size: 13px; color: #94a3b8; padding-left: 44px; }
-
-        /* ── Body ── */
+        .header-sub { font-size: 13px; color: #9294ba; padding-left: 44px; }
         .login-body { padding: 1.5rem 1.75rem 1.75rem; }
-
-        /* ── Role tabs ── */
         .role-tabs {
           display: flex;
           gap: 6px;
-          background: #f1f5f9;
+          background: #edeef8;
           border-radius: 10px;
           padding: 4px;
           margin-bottom: 1.25rem;
@@ -493,20 +482,18 @@ const Ulogin = ({ onLogin }) => {
           align-items: center;
           justify-content: center;
           gap: 6px;
-          color: #64748b;
+          color: #666a89;
           background: transparent;
           transition: all .18s;
         }
-        .role-tab:hover:not(:disabled) { color: #1e293b; }
+        .role-tab:hover:not(:disabled) { color: #161c43; }
         .role-tab.active {
           background: white;
           box-shadow: 0 1px 4px rgba(0,0,0,.1);
         }
-        .role-tab.active-user  { color: #1d4ed8; }
-        .role-tab.active-courier { color: #92400e; }
+        .role-tab.active-user  { color: #4318d1; }
+        .role-tab.active-courier { color: #2e0f9e; }
         .role-tab:disabled { opacity: .5; cursor: not-allowed; }
-
-        /* ── Banners ── */
         .info-banner, .error-banner {
           display: flex;
           align-items: flex-start;
@@ -517,62 +504,28 @@ const Ulogin = ({ onLogin }) => {
           line-height: 1.5;
           margin-bottom: 1rem;
         }
-        .info-banner  { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+        .info-banner  { background: #e2e2f2; color: #4318d1; border: 1px solid #cecfea; }
         .error-banner { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
         .info-banner svg, .error-banner svg { flex-shrink: 0; margin-top: 1px; }
-
-        /* ── Fields ── */
         .field { margin-bottom: 1.1rem; }
-        .field label {
-          display: block;
-          font-size: 12px;
-          font-weight: 600;
-          color: #475569;
-          margin-bottom: 6px;
-          letter-spacing: .2px;
-          text-transform: uppercase;
-        }
-        .input-wrap {
-          display: flex;
-          align-items: center;
-          border: 1.5px solid #e2e8f0;
-          border-radius: 10px;
-          background: white;
-          transition: border-color .15s, box-shadow .15s;
-          overflow: hidden;
-        }
-        .input-wrap:focus-within {
-          border-color: #3b82f6;
-          box-shadow: 0 0 0 3px rgba(59,130,246,.12);
-        }
-        .input-prefix {
-          padding: 0 10px;
-          display: flex;
-          align-items: center;
-          color: #94a3b8;
-          flex-shrink: 0;
-        }
         .input-wrap input {
           flex: 1;
           border: none;
           outline: none;
           background: transparent;
           font-size: 14px;
-          color: #1e293b;
+          color: #161c43;
           padding: 11px 10px 11px 0;
           min-width: 0;
           font-family: inherit;
         }
-        .input-wrap input::placeholder { color: #cbd5e1; }
         .input-wrap input:disabled { background: transparent; cursor: not-allowed; opacity: .6; }
-
-        /* ── Eye button ── */
         .eye-btn {
           background: none;
           border: none;
           padding: 0 10px;
           cursor: pointer;
-          color: #94a3b8;
+          color: #9294ba;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -581,15 +534,13 @@ const Ulogin = ({ onLogin }) => {
           transition: color .15s;
           outline: none;
         }
-        .eye-btn:hover:not(:disabled) { color: #475569; }
+        .eye-btn:hover:not(:disabled) { color: #4b4e65; }
         .eye-btn:focus-visible {
-          outline: 2px solid #3b82f6;
+          outline: 2px solid #6d3df0;
           outline-offset: -2px;
           border-radius: 6px;
         }
         .eye-btn:disabled { cursor: not-allowed; opacity: .5; }
-
-        /* ── Options row ── */
         .form-options {
           display: flex;
           align-items: center;
@@ -601,25 +552,23 @@ const Ulogin = ({ onLogin }) => {
           align-items: center;
           gap: 7px;
           font-size: 13px;
-          color: #475569;
+          color: #4b4e65;
           cursor: pointer;
           user-select: none;
         }
         .remember-label input[type="checkbox"] {
           width: 15px;
           height: 15px;
-          accent-color: #3b82f6;
+          accent-color: #4318d1;
           cursor: pointer;
         }
         .forgot-link {
-          color: #2563eb;
+          color: #4318d1;
           font-size: 13px;
           font-weight: 500;
           text-decoration: none;
         }
         .forgot-link:hover { text-decoration: underline; }
-
-        /* ── Submit button ── */
         .submit-btn {
           width: 100%;
           padding: 11px;
@@ -636,15 +585,11 @@ const Ulogin = ({ onLogin }) => {
           transition: all .2s;
           font-family: inherit;
         }
-        .submit-btn.user    { background: #2563eb; }
-        .submit-btn.courier { background: #b45309; }
-        .submit-btn.user:hover:not(:disabled)    { background: #1d4ed8; }
-        .submit-btn.courier:hover:not(:disabled) { background: #92400e; }
-        .submit-btn:active:not(:disabled) { transform: scale(.98); }
-        .submit-btn:disabled { opacity: .65; cursor: not-allowed; }
-        .submit-btn.loading { background: #94a3b8 !important; }
-
-        /* ── Spinner ── */
+        .submit-btn.user    { background: #4318d1; }
+        .submit-btn.courier { background: #2e0f9e; }
+        .submit-btn.user:hover:not(:disabled)    { background: #4318d1; }
+        .submit-btn.courier:hover:not(:disabled) { background: #2e0f9e; }
+        .submit-btn.loading { background: #9294ba !important; }
         .spinner {
           width: 16px; height: 16px;
           border: 2px solid rgba(255,255,255,.35);
@@ -653,95 +598,51 @@ const Ulogin = ({ onLogin }) => {
           animation: spin .8s linear infinite;
           flex-shrink: 0;
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* ── Divider ── */
-        .divider {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          margin: 1.25rem 0;
-        }
-        .divider::before,
-        .divider::after {
-          content: '';
-          flex: 1;
-          height: 1px;
-          background: #e2e8f0;
-        }
-        .divider span { font-size: 12px; color: #94a3b8; white-space: nowrap; }
-
-        /* ── Google button ── */
-        .google-btn {
-          width: 100%;
-          padding: 10px;
-          background: white;
-          border: 1.5px solid #e2e8f0;
-          border-radius: 10px;
-          font-size: 13.5px;
-          font-weight: 500;
-          color: #374151;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          cursor: pointer;
-          transition: all .18s;
-          font-family: inherit;
-          margin-bottom: 1.1rem;
-        }
         .google-btn:hover:not(:disabled) {
-          background: #f8fafc;
-          border-color: #93c5fd;
+          background: #f1f1fb;
+          border-color: #bcbdd4;
         }
         .google-btn:disabled { opacity: .5; cursor: not-allowed; }
-
-        /* ── Sign up & guest ── */
         .signup-text {
           text-align: center;
           font-size: 13px;
-          color: #64748b;
+          color: #666a89;
           margin-bottom: .9rem;
         }
-        .signup-text a { color: #2563eb; font-weight: 600; text-decoration: none; }
+        .signup-text a { color: #4318d1; font-weight: 600; text-decoration: none; }
         .signup-text a:hover { text-decoration: underline; }
-
         .guest-section { text-align: center; }
         .guest-link {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          color: #64748b;
+          color: #666a89;
           text-decoration: none;
           font-size: 13px;
           font-weight: 500;
           padding: 8px 16px;
-          border: 1px solid #e2e8f0;
+          border: 1px solid #ddddf0;
           border-radius: 50px;
           transition: all .18s;
         }
         .guest-link:hover {
-          background: #f8fafc;
-          border-color: #cbd5e1;
-          color: #1e293b;
+          background: #f1f1fb;
+          border-color: #cdcedf;
+          color: #161c43;
         }
-
-        /* ── Courier hint ── */
         .courier-hint {
           display: flex;
           align-items: flex-start;
           gap: 8px;
-          background: #fffbeb;
-          border: 1px solid #fde68a;
+          background: #f6f3ff;
+          border: 1px solid #d9ccff;
           border-radius: 8px;
           padding: 10px 12px;
           font-size: 12.5px;
-          color: #92400e;
+          color: #2e0f9e;
           line-height: 1.55;
           margin-top: 1rem;
         }
-
-        /* ── Responsive ── */
         @media (max-width: 480px) {
           .login-body { padding: 1.25rem 1.25rem 1.5rem; }
           .login-header { padding: 1.25rem; }

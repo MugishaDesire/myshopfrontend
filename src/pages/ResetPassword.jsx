@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
+import "../styles/auth.css";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
-import axios from "../api/axios.jsx";
+import api from "../api/axios.jsx";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -38,8 +39,8 @@ export default function ResetPassword() {
     if (/[0-9]/.test(pw))        s++;
     if (/[^A-Za-z0-9]/.test(pw)) s++;
     if (s <= 1) return { label: "Weak",      color: "#ef4444", width: "20%"  };
-    if (s === 2) return { label: "Fair",      color: "#f59e0b", width: "45%"  };
-    if (s === 3) return { label: "Good",      color: "#3b82f6", width: "65%"  };
+    if (s === 2) return { label: "Fair",      color: "#4318d1", width: "45%"  };
+    if (s === 3) return { label: "Good",      color: "#4318d1", width: "65%"  };
     if (s === 4) return { label: "Strong",    color: "#10b981", width: "85%"  };
     return              { label: "Very Strong", color: "#059669", width: "100%" };
   };
@@ -74,9 +75,8 @@ export default function ResetPassword() {
       <div style={S.page}>
         <div style={{ ...S.card, textAlign: "center" }}>
           <div style={S.spinner} />
-          <p style={{ color: "#64748b", marginTop: "1rem" }}>Verifying link...</p>
+          <p style={{ color: "#666a89", marginTop: "1rem" }}>Verifying link...</p>
         </div>
-        <style>{css}</style>
       </div>
     );
   }
@@ -96,7 +96,6 @@ export default function ResetPassword() {
           <br />
           <Link to="/ulogin" style={S.backLink}>← Back to Login</Link>
         </div>
-        <style>{css}</style>
       </div>
     );
   }
@@ -110,7 +109,6 @@ export default function ResetPassword() {
           <h2 style={S.title}>Password Reset!</h2>
           <p style={S.subtitle}>Your password has been updated.<br />Redirecting to login...</p>
         </div>
-        <style>{css}</style>
       </div>
     );
   }
@@ -188,7 +186,6 @@ export default function ResetPassword() {
 
         <Link to="/ulogin" style={S.backLink}>← Back to Login</Link>
       </div>
-      <style>{css}</style>
     </div>
   );
 }
@@ -196,7 +193,7 @@ export default function ResetPassword() {
 const S = {
   page: {
     minHeight: "100vh",
-    background: "linear-gradient(135deg,#eff6ff 0%,#f0f9ff 100%)",
+    background: "linear-gradient(135deg,#f0f1f9 0%,#f0f0f8 100%)",
     display: "flex", alignItems: "center", justifyContent: "center",
     fontFamily: "'DM Sans',sans-serif", padding: "1.5rem",
   },
@@ -205,38 +202,38 @@ const S = {
     width: "100%", maxWidth: "420px",
     boxShadow: "0 10px 40px rgba(0,0,0,0.08)", textAlign: "center",
   },
-  brand:    { fontSize: "1.5rem", fontWeight: 800, color: "#1e293b", marginBottom: "1.5rem" },
-  title:    { fontSize: "1.5rem", fontWeight: 700, color: "#1e293b", marginBottom: "0.5rem" },
-  subtitle: { color: "#64748b", fontSize: "0.875rem", marginBottom: "1.75rem", lineHeight: 1.6 },
+  brand:    { fontSize: "1.5rem", fontWeight: 800, color: "#161c43", marginBottom: "1.5rem" },
+  title:    { fontSize: "1.5rem", fontWeight: 700, color: "#161c43", marginBottom: "0.5rem" },
+  subtitle: { color: "#666a89", fontSize: "0.875rem", marginBottom: "1.75rem", lineHeight: 1.6 },
   formGroup:{ display: "flex", flexDirection: "column", gap: "0.4rem", marginBottom: "1.25rem" },
-  label:    { fontSize: "0.85rem", fontWeight: 600, color: "#374151" },
+  label:    { fontSize: "0.85rem", fontWeight: 600, color: "#2a315e" },
   inputWrap:{ position: "relative", display: "flex", alignItems: "center" },
   prefix:   { position: "absolute", left: "0.9rem", fontSize: "1rem", pointerEvents: "none" },
   input: {
     width: "100%", padding: "0.8rem 1rem 0.8rem 2.6rem",
-    border: "2px solid #e2e8f0", borderRadius: "10px",
+    border: "2px solid #ddddf0", borderRadius: "10px",
     fontSize: "0.95rem", fontFamily: "'DM Sans',sans-serif",
-    color: "#1e293b", background: "#fafafa", outline: "none",
+    color: "#161c43", background: "#f7f7fd", outline: "none",
   },
   inputErr: { borderColor: "#ef4444", background: "#fff5f5" },
   fieldErr: { color: "#ef4444", fontSize: "0.8rem", fontWeight: 500 },
   eyeBtn:   { position: "absolute", right: "0.9rem", background: "none", border: "none", cursor: "pointer", fontSize: "1rem", opacity: 0.6 },
   strengthWrap: { display: "flex", alignItems: "center", gap: "0.75rem", marginTop: "0.5rem" },
-  strengthBar:  { flex: 1, height: "6px", background: "#e2e8f0", borderRadius: "3px", overflow: "hidden" },
+  strengthBar:  { flex: 1, height: "6px", background: "#ddddf0", borderRadius: "3px", overflow: "hidden" },
   strengthFill: { height: "100%", borderRadius: "3px", transition: "width 0.4s, background 0.4s" },
   strengthLabel:{ fontSize: "0.78rem", fontWeight: 700, minWidth: "70px", textAlign: "right" },
   btn: {
     width: "100%", padding: "0.875rem",
-    background: "linear-gradient(135deg,#3b82f6,#2563eb)",
+    background: "linear-gradient(135deg,#4318d1,#4318d1)",
     color: "white", border: "none", borderRadius: "10px",
     fontSize: "0.95rem", fontWeight: 700, cursor: "pointer",
     display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem",
-    boxShadow: "0 4px 12px rgba(59,130,246,0.3)", marginTop: "0.5rem",
+    boxShadow: "0 4px 12px rgba(67,24,209,0.3)", marginTop: "0.5rem",
     fontFamily: "'DM Sans',sans-serif",
   },
   btn2: {
     display: "inline-block", padding: "0.75rem 2rem",
-    background: "linear-gradient(135deg,#3b82f6,#2563eb)",
+    background: "linear-gradient(135deg,#4318d1,#4318d1)",
     color: "white", borderRadius: "10px", textDecoration: "none",
     fontWeight: 700, fontSize: "0.9rem",
   },
@@ -245,12 +242,7 @@ const S = {
     borderRadius: "8px", fontSize: "0.875rem", fontWeight: 500,
     marginBottom: "1rem", textAlign: "left",
   },
-  backLink: { display: "inline-block", marginTop: "1.5rem", color: "#3b82f6", textDecoration: "none", fontSize: "0.875rem", fontWeight: 600 },
+  backLink: { display: "inline-block", marginTop: "1.5rem", color: "#4318d1", textDecoration: "none", fontSize: "0.875rem", fontWeight: 600 },
   spinner:  { width: "15px", height: "15px", border: "2px solid rgba(255,255,255,0.35)", borderTopColor: "white", borderRadius: "50%", display: "inline-block" },
 };
 
-const css = `
-  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
-  @keyframes spin { to { transform: rotate(360deg); } }
-  [style*="border-top-color: white"], [style*="border-top-color:#3b82f6"] { animation: spin 0.9s linear infinite; }
-`;

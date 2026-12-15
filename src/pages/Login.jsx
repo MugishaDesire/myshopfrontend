@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import "../styles/auth.css";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios.jsx";
 
@@ -135,8 +136,8 @@ export default function LoginForm({ onLogin }) {
                 <path d="M12 6C8.69 6 6 8.69 6 12C6 15.31 8.69 18 12 18C15.31 18 18 15.31 18 12C18 8.69 15.31 6 12 6ZM12 16C9.79 16 8 14.21 8 12C8 9.79 9.79 8 12 8C14.21 8 16 9.79 16 12C16 14.21 14.21 16 12 16Z" fill="url(#gradient)" />
                 <defs>
                   <linearGradient id="gradient" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#667eea" />
-                    <stop offset="1" stopColor="#764ba2" />
+                    <stop stopColor="#6d3df0" />
+                    <stop offset="1" stopColor="#6d3df0" />
                   </linearGradient>
                 </defs>
               </svg>
@@ -213,7 +214,7 @@ export default function LoginForm({ onLogin }) {
                 <div style={{
                   ...styles.strengthBar,
                   width: formData.password.length === 0 ? "0%" : formData.password.length < 3 ? "25%" : formData.password.length < 6 ? "50%" : formData.password.length < 8 ? "75%" : "100%",
-                  backgroundColor: formData.password.length === 0 ? "#e2e8f0" : formData.password.length < 3 ? "#fc8181" : formData.password.length < 6 ? "#f6ad55" : formData.password.length < 8 ? "#68d391" : "#38a169",
+                  backgroundColor: formData.password.length === 0 ? "#ddddf0" : formData.password.length < 3 ? "#fc8181" : formData.password.length < 6 ? "#6d3df0" : formData.password.length < 8 ? "#68d391" : "#38a169",
                 }} />
               </div>
               <span style={styles.strengthText}>
@@ -292,22 +293,15 @@ export default function LoginForm({ onLogin }) {
         @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes shake { 0%, 100% { transform: translateX(0); } 10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); } 20%, 40%, 60%, 80% { transform: translateX(5px); } }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes demoFill { 0% { background-color: #f0f4ff; color: #667eea; } 50% { background-color: #667eea; color: white; } 100% { background-color: #f0f4ff; color: #667eea; } }
-        .shake { animation: shake 0.5s ease-in-out; }
+        @keyframes demoFill { 0% { background-color: #f0f0f8; color: #4318d1; } 50% { background-color: #6d3df0; color: white; } 100% { background-color: #f0f0f8; color: #4318d1; } }
         .form-container { animation: fadeIn 0.6s ease-out; }
-        .demo-button:hover:not(:disabled) { transform: translateY(-2px) !important; box-shadow: 0 8px 20px rgba(102,126,234,0.2) !important; }
-
-        /* ===== Responsive overrides ===== */
-
-        /* Tablets */
+        .demo-button:hover:not(:disabled) { transform: translateY(-2px) !important; box-shadow: 0 8px 20px rgba(109,61,240,0.2) !important; }
         @media (max-width: 768px) {
           .form-container {
             padding: 32px 28px !important;
             max-width: 440px !important;
           }
         }
-
-        /* Phones */
         @media (max-width: 480px) {
           .form-container {
             padding: 24px 18px !important;
@@ -352,8 +346,6 @@ export default function LoginForm({ onLogin }) {
             font-size: 12px !important;
           }
         }
-
-        /* Very small phones */
         @media (max-width: 360px) {
           .form-container {
             padding: 20px 14px !important;
@@ -368,62 +360,62 @@ export default function LoginForm({ onLogin }) {
 }
 
 const styles = {
-  container: { fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", backgroundColor: "#f8fafc", display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh", margin: 0, padding: "20px", position: "relative", overflow: "hidden" },
+  container: { fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", backgroundColor: "#f1f1fb", display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh", margin: 0, padding: "20px", position: "relative", overflow: "hidden" },
   background: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 0, overflow: "hidden" },
-  backgroundCircle1: { position: "absolute", width: "400px", height: "400px", borderRadius: "50%", background: "linear-gradient(135deg, rgba(102,126,234,0.1) 0%, rgba(118,75,162,0.1) 100%)", top: "-200px", right: "-200px" },
-  backgroundCircle2: { position: "absolute", width: "300px", height: "300px", borderRadius: "50%", background: "linear-gradient(135deg, rgba(102,126,234,0.08) 0%, rgba(118,75,162,0.08) 100%)", bottom: "-150px", left: "-150px" },
-  backgroundCircle3: { position: "absolute", width: "200px", height: "200px", borderRadius: "50%", background: "linear-gradient(135deg, rgba(102,126,234,0.05) 0%, rgba(118,75,162,0.05) 100%)", top: "50%", right: "10%" },
+  backgroundCircle1: { position: "absolute", width: "400px", height: "400px", borderRadius: "50%", background: "linear-gradient(135deg, rgba(109,61,240,0.1) 0%, rgba(67,24,209,0.1) 100%)", top: "-200px", right: "-200px" },
+  backgroundCircle2: { position: "absolute", width: "300px", height: "300px", borderRadius: "50%", background: "linear-gradient(135deg, rgba(109,61,240,0.08) 0%, rgba(67,24,209,0.08) 100%)", bottom: "-150px", left: "-150px" },
+  backgroundCircle3: { position: "absolute", width: "200px", height: "200px", borderRadius: "50%", background: "linear-gradient(135deg, rgba(109,61,240,0.05) 0%, rgba(67,24,209,0.05) 100%)", top: "50%", right: "10%" },
   formCard: { backgroundColor: "#ffffff", borderRadius: "24px", boxShadow: "0 20px 60px rgba(0,0,0,0.08)", padding: "48px", width: "100%", maxWidth: "480px", position: "relative", zIndex: 1, boxSizing: "border-box" },
   header: { marginBottom: "40px", textAlign: "center" },
   logoContainer: { display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", marginBottom: "20px", flexWrap: "wrap" },
   logoIcon: { display: "flex", alignItems: "center", justifyContent: "center" },
-  companyName: { fontSize: "24px", fontWeight: "700", background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", margin: 0 },
-  title: { fontSize: "32px", fontWeight: "700", color: "#1a202c", margin: "0 0 8px 0" },
-  subtitle: { fontSize: "16px", color: "#718096", margin: 0 },
+  companyName: { fontSize: "24px", fontWeight: "700", background: "linear-gradient(135deg, #6d3df0 0%, #4318d1 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", margin: 0 },
+  title: { fontSize: "32px", fontWeight: "700", color: "#121635", margin: "0 0 8px 0" },
+  subtitle: { fontSize: "16px", color: "#717696", margin: 0 },
   errorContainer: { backgroundColor: "#fff5f5", borderWidth: "1px", borderStyle: "solid", borderColor: "#fed7d7", borderRadius: "12px", padding: "16px", marginBottom: "24px", display: "flex", alignItems: "flex-start", gap: "12px" },
   errorIcon: { fontSize: "20px", flexShrink: 0 },
   errorMessage: { flex: 1, fontSize: "14px", color: "#c53030" },
   form: { marginBottom: "32px" },
   inputGroup: { marginBottom: "24px" },
   label: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px", flexWrap: "wrap", gap: "4px" },
-  labelText: { fontSize: "14px", fontWeight: "600", color: "#4a5568" },
+  labelText: { fontSize: "14px", fontWeight: "600", color: "#4c4f66" },
   errorText: { fontSize: "12px", color: "#e53e3e", fontWeight: "500" },
   inputWrapper: { position: "relative", display: "flex", alignItems: "center" },
   inputIcon: { position: "absolute", left: "16px", fontSize: "18px", zIndex: 1, pointerEvents: "none" },
   validIcon: { position: "absolute", right: "16px", color: "#38a169", fontSize: "16px", fontWeight: "bold", zIndex: 2 },
-  input: { width: "100%", padding: "16px 16px 16px 48px", borderWidth: "2px", borderStyle: "solid", borderColor: "#e2e8f0", borderRadius: "12px", fontSize: "15px", backgroundColor: "#f8fafc", transition: "all 0.2s ease", outline: "none", fontFamily: "inherit", boxSizing: "border-box" },
-  inputFocused: { borderColor: "#667eea", backgroundColor: "#ffffff", boxShadow: "0 0 0 3px rgba(102,126,234,0.1)" },
+  input: { width: "100%", padding: "16px 16px 16px 48px", borderWidth: "2px", borderStyle: "solid", borderColor: "#ddddf0", borderRadius: "12px", fontSize: "15px", backgroundColor: "#f1f1fb", transition: "all 0.2s ease", outline: "none", fontFamily: "inherit", boxSizing: "border-box" },
+  inputFocused: { borderColor: "#6d3df0", backgroundColor: "#ffffff", boxShadow: "0 0 0 3px rgba(109,61,240,0.1)" },
   inputError: { borderColor: "#e53e3e", backgroundColor: "#fff5f5" },
   visibilityToggle: { position: "absolute", right: "16px", background: "none", borderWidth: 0, fontSize: "18px", cursor: "pointer", padding: "4px", borderRadius: "4px", zIndex: 2 },
   passwordStrength: { display: "flex", alignItems: "center", gap: "12px", marginTop: "8px" },
-  strengthMeter: { flex: 1, height: "4px", backgroundColor: "#e2e8f0", borderRadius: "2px", overflow: "hidden" },
+  strengthMeter: { flex: 1, height: "4px", backgroundColor: "#ddddf0", borderRadius: "2px", overflow: "hidden" },
   strengthBar: { height: "100%", borderRadius: "2px", transition: "width 0.3s ease, background-color 0.3s ease" },
-  strengthText: { fontSize: "12px", color: "#718096", minWidth: "40px", textAlign: "right" },
+  strengthText: { fontSize: "12px", color: "#717696", minWidth: "40px", textAlign: "right" },
   optionsRow: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "32px", flexWrap: "wrap", gap: "12px" },
   checkboxContainer: { display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", userSelect: "none" },
-  checkboxLabel: { fontSize: "14px", color: "#4a5568", fontWeight: "500" },
-  forgotPassword: { background: "none", borderWidth: 0, color: "#667eea", fontSize: "14px", fontWeight: "500", cursor: "pointer", padding: "4px 8px", borderRadius: "4px" },
-  submitButton: { width: "100%", padding: "18px 24px", background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)", color: "#ffffff", borderWidth: 0, borderRadius: "12px", fontSize: "16px", fontWeight: "600", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", fontFamily: "inherit", boxSizing: "border-box" },
+  checkboxLabel: { fontSize: "14px", color: "#4c4f66", fontWeight: "500" },
+  forgotPassword: { background: "none", borderWidth: 0, color: "#4318d1", fontSize: "14px", fontWeight: "500", cursor: "pointer", padding: "4px 8px", borderRadius: "4px" },
+  submitButton: { width: "100%", padding: "18px 24px", background: "linear-gradient(135deg, #6d3df0 0%, #4318d1 100%)", color: "#ffffff", borderWidth: 0, borderRadius: "12px", fontSize: "16px", fontWeight: "600", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", fontFamily: "inherit", boxSizing: "border-box" },
   submitButtonLoading: { cursor: "not-allowed", opacity: 0.9 },
   spinner: { width: "20px", height: "20px", borderWidth: "2px", borderStyle: "solid", borderColor: "rgba(255,255,255,0.3)", borderTopColor: "#ffffff", borderRadius: "50%", animation: "spin 1s linear infinite" },
   buttonIcon: { fontSize: "18px" },
   demoSection: { marginTop: "32px", textAlign: "center" },
   demoDivider: { position: "relative", marginBottom: "20px" },
-  demoDividerText: { display: "inline-block", padding: "0 16px", backgroundColor: "#ffffff", color: "#a0aec0", fontSize: "14px", fontWeight: "500" },
-  demoButton: { width: "100%", padding: "14px 24px", backgroundColor: "#f0f4ff", color: "#667eea", borderWidth: "2px", borderStyle: "solid", borderColor: "#cbd5e0", borderRadius: "12px", fontSize: "15px", fontWeight: "600", cursor: "pointer", marginBottom: "16px", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", boxSizing: "border-box" },
+  demoDividerText: { display: "inline-block", padding: "0 16px", backgroundColor: "#ffffff", color: "#9fa0c1", fontSize: "14px", fontWeight: "500" },
+  demoButton: { width: "100%", padding: "14px 24px", backgroundColor: "#f0f0f8", color: "#4318d1", borderWidth: "2px", borderStyle: "solid", borderColor: "#cccddf", borderRadius: "12px", fontSize: "15px", fontWeight: "600", cursor: "pointer", marginBottom: "16px", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", boxSizing: "border-box" },
   demoButtonIcon: { fontSize: "18px" },
-  credentialDisplay: { backgroundColor: "#f8fafc", borderRadius: "8px", padding: "12px", marginBottom: "8px" },
+  credentialDisplay: { backgroundColor: "#f1f1fb", borderRadius: "8px", padding: "12px", marginBottom: "8px" },
   credentialItem: { display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px", justifyContent: "center" },
-  credentialLabel: { fontSize: "13px", color: "#718096", fontWeight: "500", minWidth: "60px", textAlign: "right" },
-  credentialValue: { fontSize: "13px", backgroundColor: "#e2e8f0", padding: "4px 10px", borderRadius: "6px", fontFamily: "monospace", color: "#2d3748", fontWeight: "500" },
-  demoNote: { fontSize: "12px", color: "#a0aec0", fontStyle: "italic" },
-  demoHint: { fontSize: "14px", color: "#4a5568", lineHeight: 1.4 },
-  otpNote: { fontSize: "13px", color: "#a0aec0", textAlign: "center", marginTop: "20px", lineHeight: 1.5 },
-  footer: { paddingTop: "24px", borderTop: "1px solid #edf2f7" },
-  securityInfo: { display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", marginBottom: "20px", fontSize: "14px", color: "#718096" },
+  credentialLabel: { fontSize: "13px", color: "#717696", fontWeight: "500", minWidth: "60px", textAlign: "right" },
+  credentialValue: { fontSize: "13px", backgroundColor: "#ddddf0", padding: "4px 10px", borderRadius: "6px", fontFamily: "monospace", color: "#242a51", fontWeight: "500" },
+  demoNote: { fontSize: "12px", color: "#9fa0c1", fontStyle: "italic" },
+  demoHint: { fontSize: "14px", color: "#4c4f66", lineHeight: 1.4 },
+  otpNote: { fontSize: "13px", color: "#9fa0c1", textAlign: "center", marginTop: "20px", lineHeight: 1.5 },
+  footer: { paddingTop: "24px", borderTop: "1px solid #e9eaf6" },
+  securityInfo: { display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", marginBottom: "20px", fontSize: "14px", color: "#717696" },
   securityIcon: { fontSize: "16px" },
   securityText: { fontWeight: "500" },
-  backButton: { width: "100%", padding: "12px 24px", backgroundColor: "transparent", color: "#667eea", borderWidth: "1px", borderStyle: "solid", borderColor: "#cbd5e0", borderRadius: "12px", fontSize: "15px", fontWeight: "500", cursor: "pointer", marginBottom: "16px", boxSizing: "border-box" },
-  supportLink: { textAlign: "center", fontSize: "14px", color: "#718096" },
-  supportLinkAnchor: { color: "#667eea", textDecoration: "none", fontWeight: "500" },
+  backButton: { width: "100%", padding: "12px 24px", backgroundColor: "transparent", color: "#4318d1", borderWidth: "1px", borderStyle: "solid", borderColor: "#cccddf", borderRadius: "12px", fontSize: "15px", fontWeight: "500", cursor: "pointer", marginBottom: "16px", boxSizing: "border-box" },
+  supportLink: { textAlign: "center", fontSize: "14px", color: "#717696" },
+  supportLinkAnchor: { color: "#4318d1", textDecoration: "none", fontWeight: "500" },
 };

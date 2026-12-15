@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+/* Rules shared by the login, signup and password pages */
+.logo-text { font-size: 18px; font-weight: 600; color: #f1f1fb; letter-spacing: -.3px; }
+.field label {
+          display: block;
+          font-size: 12px;
+          font-weight: 600;
+          color: #4b4e65;
+          margin-bottom: 6px;
+          letter-spacing: .2px;
+          text-transform: uppercase;
+        }
+.input-wrap {
+          display: flex;
+          align-items: center;
+          border: 1.5px solid #ddddf0;
+          border-radius: 10px;
+          background: white;
+          transition: border-color .15s, box-shadow .15s;
+          overflow: hidden;
+        }
+.input-wrap:focus-within {
+          border-color: #6d3df0;
+          box-shadow: 0 0 0 3px rgba(67,24,209,.12);
+        }
+.input-prefix {
+          padding: 0 10px;
+          display: flex;
+          align-items: center;
+          color: #9294ba;
+          flex-shrink: 0;
+        }
+.input-wrap input::placeholder { color: #cdcedf; }
+.submit-btn:active:not(:disabled) { transform: scale(.98); }
+.submit-btn:disabled { opacity: .65; cursor: not-allowed; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.divider {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin: 1.25rem 0;
+        }
+.divider::before,
+        .divider::after {
+          content: '';
+          flex: 1;
+          height: 1px;
+          background: #ddddf0;
+        }
+.divider span { font-size: 12px; color: #9294ba; white-space: nowrap; }
+.google-btn {
+          width: 100%;
+          padding: 10px;
+          background: white;
+          border: 1.5px solid #ddddf0;
+          border-radius: 10px;
+          font-size: 13.5px;
+          font-weight: 500;
+          color: #2a315e;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          cursor: pointer;
+          transition: all .18s;
+          font-family: inherit;
+          margin-bottom: 1.1rem;
+        }
+.shake { animation: shake 0.5s ease-in-out; }
+[style*="border-top-color: white"], [style*="border-top-color:#6d3df0"] { animation: spin 0.9s linear infinite; }

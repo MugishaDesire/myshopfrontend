@@ -156,13 +156,13 @@ export default function About() {
       <style>{`
         .about-container {
           min-height: 100vh;
-          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+          background: linear-gradient(135deg, #f1f1fb 0%, #edeef8 100%);
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         /* Hero Section */
         .hero-section {
-          background: linear-gradient(135deg, #3a3c42 0%, #4b515a 100%);
+          background: linear-gradient(135deg, #262d56 0%, #46495f 100%);
           padding: 4rem 2rem 3rem;
           text-align: center;
           color: white;
@@ -191,7 +191,7 @@ export default function About() {
           font-size: 3.5rem;
           font-weight: 800;
           margin-bottom: 1rem;
-          background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+          background: linear-gradient(135deg, #ffffff 0%, #ddddf0 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
         }
@@ -251,14 +251,14 @@ export default function About() {
         .section-title {
           font-size: 2.5rem;
           font-weight: 700;
-          color: #1e293b;
+          color: #161c43;
           margin-bottom: 1.5rem;
         }
 
         .section-text {
           font-size: 1.125rem;
           line-height: 1.7;
-          color: #475569;
+          color: #4b4e65;
           margin-bottom: 2rem;
         }
 
@@ -291,13 +291,13 @@ export default function About() {
         .highlight h3 {
           font-size: 1.125rem;
           font-weight: 600;
-          color: #1e293b;
+          color: #161c43;
           margin-bottom: 0.5rem;
         }
 
         .highlight p {
           font-size: 0.875rem;
-          color: #64748b;
+          color: #666a89;
           line-height: 1.5;
         }
 
@@ -310,7 +310,7 @@ export default function About() {
         .image-placeholder {
           width: 100%;
           height: 400px;
-          background: linear-gradient(135deg, #3a2a5f 0%, #332053 100%);
+          background: linear-gradient(135deg, #2a315f 0%, #24294f 100%);
           border-radius: 20px;
           display: flex;
           align-items: center;
@@ -348,7 +348,7 @@ export default function About() {
 
         .value-card:hover {
           transform: translateY(-8px);
-          border-color: #697fa3;
+          border-color: #747998;
           box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
         }
 
@@ -360,13 +360,13 @@ export default function About() {
         .value-card h3 {
           font-size: 1.25rem;
           font-weight: 600;
-          color: #1e293b;
+          color: #161c43;
           margin-bottom: 1rem;
         }
 
         .value-card p {
           font-size: 0.875rem;
-          color: #64748b;
+          color: #666a89;
           line-height: 1.6;
         }
 
@@ -377,7 +377,7 @@ export default function About() {
 
         .section-subtitle {
           font-size: 1.125rem;
-          color: #64748b;
+          color: #666a89;
           text-align: center;
           max-width: 600px;
           margin: 0 auto 3rem;
@@ -406,7 +406,7 @@ export default function About() {
         .member-avatar {
           width: 80px;
           height: 80px;
-          background: linear-gradient(135deg, #3d4a60 0%, #535d79 100%);
+          background: linear-gradient(135deg, #43465a 0%, #575b75 100%);
           border-radius: 50%;
           display: flex;
           align-items: center;
@@ -419,12 +419,12 @@ export default function About() {
         .team-member h3 {
           font-size: 1.25rem;
           font-weight: 600;
-          color: #1e293b;
+          color: #161c43;
           margin-bottom: 0.5rem;
         }
 
         .member-role {
-          color: #3b82f6;
+          color: #4318d1;
           font-weight: 600;
           margin-bottom: 1rem;
           font-size: 0.875rem;
@@ -434,13 +434,13 @@ export default function About() {
 
         .member-bio {
           font-size: 0.875rem;
-          color: #64748b;
+          color: #666a89;
           line-height: 1.6;
         }
 
         /* CTA Section */
         .cta-section {
-          background: linear-gradient(135deg, #1a1c3e 0%, #1b1731 100%);
+          background: linear-gradient(135deg, #161c42 0%, #121736 100%);
           border-radius: 24px;
           padding: 4rem;
           text-align: center;
@@ -497,7 +497,7 @@ export default function About() {
 
         .primary-button {
           background: white;
-          color: #223836;
+          color: #171c43;
         }
 
         .primary-button:hover {

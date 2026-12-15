@@ -1,0 +1,54 @@
+/* Floating menu toggle. Gray, silver and yellow, like the rest of the site. */
+.sm { position:fixed; right:20px; bottom:20px; z-index:95; display:flex; flex-direction:column; align-items:flex-end; gap:12px; font-family:'DM Sans','Segoe UI',sans-serif; }
+.sm *, .sm *::before, .sm *::after { box-sizing:border-box; }
+/* The wrapper is only a positioning box: let clicks pass through it so it never blocks the page */
+.sm { pointer-events:none; }
+.sm .sm-toggle, .sm.open .sm-panel { pointer-events:auto; }
+
+/* The round button: widens on hover to show its label */
+.sm .sm-toggle { position:relative; display:flex; align-items:center; gap:0; height:54px; min-width:54px; padding:0 17px; border:0; border-radius:27px; background:#141a3d; color:#ffffff; cursor:pointer; box-shadow:0 8px 24px rgba(31,41,55,.35); overflow:visible; transition:padding .35s cubic-bezier(.34,1.56,.64,1), gap .35s, background .25s, transform .2s; }
+.sm .sm-toggle::before { content:""; position:absolute; inset:-5px; border-radius:inherit; border:2px solid #6d3df0; opacity:0; transform:scale(.85); }
+.sm .sm-toggle:hover, .sm.open .sm-toggle { gap:10px; padding:0 22px 0 18px; background:#161b40; }
+.sm .sm-toggle:active { transform:scale(.95); }
+.sm .sm-toggle:focus-visible { outline:3px solid #6d3df0; outline-offset:3px; }
+.sm:not(.open) .sm-toggle::before { animation:sm-ring 2.6s ease-out infinite; }
+@keyframes sm-ring { 0% { opacity:.7; transform:scale(.9); } 70%,100% { opacity:0; transform:scale(1.35); } }
+
+.sm .sm-label { max-width:0; overflow:hidden; white-space:nowrap; font-weight:700; font-size:14px; letter-spacing:.02em; color:#b9a5ff; opacity:0; transition:max-width .35s ease, opacity .25s; }
+.sm .sm-toggle:hover .sm-label, .sm.open .sm-label { max-width:60px; opacity:1; }
+
+/* Three bars that turn into an X */
+.sm .sm-bars { position:relative; width:20px; height:16px; flex-shrink:0; }
+.sm .sm-bars i { position:absolute; left:0; width:100%; height:2.5px; border-radius:2px; background:#b9a5ff; transition:transform .35s cubic-bezier(.34,1.56,.64,1), opacity .2s, width .25s; }
+.sm .sm-bars i:nth-child(1) { top:0; }
+.sm .sm-bars i:nth-child(2) { top:6.75px; width:70%; }
+.sm .sm-bars i:nth-child(3) { top:13.5px; }
+.sm .sm-toggle:hover .sm-bars i:nth-child(2) { width:100%; }
+.sm.open .sm-bars i:nth-child(1) { transform:translateY(6.75px) rotate(45deg); }
+.sm.open .sm-bars i:nth-child(2) { opacity:0; transform:scaleX(0); }
+.sm.open .sm-bars i:nth-child(3) { transform:translateY(-6.75px) rotate(-45deg); }
+
+/* The menu: grows out of the button */
+.sm .sm-panel { width:min(250px, calc(100vw - 40px)); max-height:calc(100vh - 120px); max-height:calc(100dvh - 120px); overflow-y:auto; padding:10px; border:1px solid #cdcedf; border-radius:18px; background:rgba(243,244,246,.94); backdrop-filter:blur(12px); box-shadow:0 20px 50px rgba(31,41,55,.28); transform-origin:bottom right; opacity:0; visibility:hidden; transform:translateY(14px) scale(.88); pointer-events:none; transition:opacity .25s, transform .4s cubic-bezier(.34,1.56,.64,1), visibility 0s .4s; }
+.sm.open .sm-panel { opacity:1; visibility:visible; transform:none; pointer-events:auto; transition:opacity .25s, transform .4s cubic-bezier(.34,1.56,.64,1), visibility 0s; }
+/* an invisible bridge so the mouse can travel from the button to the menu */
+.sm.open::after { content:""; position:absolute; left:0; right:0; bottom:40px; height:24px; }
+
+.sm .sm-title { margin:8px 10px 4px; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:#646987; }
+.sm .sm-title:first-child { margin-top:2px; }
+.sm .sm-link { width:100%; display:flex; align-items:center; gap:11px; padding:10px 12px; border:0; border-radius:11px; background:transparent; color:#161b40; font:inherit; font-size:14px; font-weight:600; text-align:left; text-decoration:none; cursor:pointer; opacity:0; transform:translateX(14px); transition:background .2s, color .2s, padding-left .2s; }
+.sm.open .sm-link { animation:sm-in .4s cubic-bezier(.34,1.56,.64,1) both; animation-delay:calc(var(--i) * 35ms + 60ms); }
+@keyframes sm-in { from { opacity:0; transform:translateX(14px); } to { opacity:1; transform:none; } }
+.sm .sm-link:hover, .sm .sm-link:focus-visible { background:#4318d1; color:#ffffff; padding-left:16px; outline:none; }
+.sm .sm-link.here { background:#141a3d; color:#b9a5ff; }
+.sm .sm-link.out { color:#b91c1c; }
+.sm .sm-link.out:hover { background:#fee2e2; color:#991b1b; }
+.sm .sm-link em { margin-left:auto; min-width:20px; padding:1px 7px; border-radius:10px; background:#141a3d; color:#b9a5ff; font-size:11px; font-style:normal; font-weight:700; text-align:center; }
+
+/* Keep clear of bottom bars on phones */
+@media (max-width:768px) { .sm { right:14px; bottom:84px; } }
+@media (hover:none) { .sm .sm-toggle:hover:not(:focus) { gap:0; } }
+@media (prefers-reduced-motion:reduce) {
+  .sm *, .sm *::before { animation:none !important; transition-duration:.01ms !important; }
+  .sm .sm-link { opacity:1; transform:none; }
+}

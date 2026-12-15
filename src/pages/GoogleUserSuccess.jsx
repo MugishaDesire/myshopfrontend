@@ -46,8 +46,8 @@ export default function GoogleUserSuccess({ onLogin }) {
 
   return (
     <div style={{ display:"flex", justifyContent:"center", alignItems:"center", minHeight:"100vh", fontFamily:"Inter, sans-serif", flexDirection:"column", gap:"16px" }}>
-      <div style={{ width:"40px", height:"40px", border:"3px solid #e2e8f0", borderTopColor:"#3b82f6", borderRadius:"50%", animation:"spin 1s linear infinite" }} />
-      <p style={{ color:"#64748b" }}>Signing you in with Google...</p>
+      <div style={{ width:"40px", height:"40px", border:"3px solid #ddddf0", borderTopColor:"#6d3df0", borderRadius:"50%", animation:"spin 1s linear infinite" }} />
+      <p style={{ color:"#666a89" }}>Signing you in with Google...</p>
       <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );

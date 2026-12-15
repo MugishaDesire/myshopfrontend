@@ -1,67 +1,20 @@
-import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-
-// ─────────────────────────────────────────────────────────────────
-// Wishlist helpers — import these in any file that needs them
-// ─────────────────────────────────────────────────────────────────
-export const getWishlist = () => {
-  try {
-    return JSON.parse(localStorage.getItem("wishlist") || "[]");
-  } catch {
-    return [];
-  }
-};
-
-export const saveWishlist = (items) => {
-  localStorage.setItem("wishlist", JSON.stringify(items));
-};
-
-export const isWishlisted = (productId) => {
-  return getWishlist().some((item) => item.id === productId);
-};
-
-export const toggleWishlist = (product) => {
-  const current = getWishlist();
-  const exists = current.some((item) => item.id === product.id);
-  if (exists) {
-    const updated = current.filter((item) => item.id !== product.id);
-    saveWishlist(updated);
-    return false; // removed
-  } else {
-    saveWishlist([...current, { ...product, price: parseFloat(product.price) || 0 }]);
-    return true; // added
-  }
-};
-// ─────────────────────────────────────────────────────────────────
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import useCart from "../hooks/useCart.js";
+import useWishlist from "../hooks/useWishlist.js";
+import useCheckout from "../hooks/useCheckout.js";
+import ProductCard from "../components/product/ProductCard.jsx";
+import ProductModal from "../components/product/ProductModal.jsx";
+import { getUser } from "../utils/storage.js";
 
 export default function Wishlist() {
-  const navigate = useNavigate();
-  const [wishlist, setWishlist] = useState([]);
-  const [user, setUser] = useState(null);
-  const [cart, setCart] = useState([]);
+  const [user] = useState(getUser);
+  const { wishlist, removeFromWishlist: removeSaved, clearWishlist } = useWishlist();
+  const { cart, count: totalItemsInCart, addToCart: addItem, quantityOf } = useCart();
+  const { buyNow, checkout } = useCheckout();
   const [notification, setNotification] = useState(null);
   const [removingId, setRemovingId] = useState(null);
-
-  // Load user, wishlist, cart on mount
-  useEffect(() => {
-    const userData = localStorage.getItem("user");
-    if (userData && userData !== "undefined" && userData !== "null") {
-      try { setUser(JSON.parse(userData)); } catch { /* guest */ }
-    }
-
-    setWishlist(getWishlist());
-
-    try {
-      setCart(JSON.parse(localStorage.getItem("shoppingCart") || "[]"));
-    } catch {
-      setCart([]);
-    }
-  }, []);
-
-  // Sync cart to localStorage whenever it changes
-  useEffect(() => {
-    localStorage.setItem("shoppingCart", JSON.stringify(cart));
-  }, [cart]);
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   // ── Notification ────────────────────────────────────────────────
   const showNotification = (message, type = "success") => {
@@ -70,61 +23,24 @@ export default function Wishlist() {
   };
 
   // ── Remove from wishlist ────────────────────────────────────────
-  const removeFromWishlist = (productId) => {
-    setRemovingId(productId);
+  const removeFromWishlist = (product) => {
+    setRemovingId(product.id);
     setTimeout(() => {
-      const updated = wishlist.filter((item) => item.id !== productId);
-      setWishlist(updated);
-      saveWishlist(updated);
+      removeSaved(product.id);
       setRemovingId(null);
       showNotification("Removed from wishlist", "info");
     }, 300);
   };
 
-  // ── Add single item to cart ─────────────────────────────────────
   const addToCart = (product) => {
-    setCart((prev) => {
-      const exists = prev.find((item) => item.id === product.id);
-      if (exists) {
-        return prev.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      }
-      return [...prev, { ...product, price: parseFloat(product.price) || 0, quantity: 1 }];
-    });
+    addItem(product);
     showNotification(`🛒 ${product.name} added to cart!`);
   };
 
-  // ── Move ALL wishlist items to cart ────────────────────────────
   const moveAllToCart = () => {
-    if (wishlist.length === 0) return;
-    let newCart = [...cart];
-    wishlist.forEach((product) => {
-      const exists = newCart.find((item) => item.id === product.id);
-      if (exists) {
-        newCart = newCart.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      } else {
-        newCart.push({ ...product, price: parseFloat(product.price) || 0, quantity: 1 });
-      }
-    });
-    setCart(newCart);
+    wishlist.forEach((product) => addItem(product));
     showNotification(`🛒 All ${wishlist.length} items moved to cart!`);
   };
-
-  // ── Buy Now ─────────────────────────────────────────────────────
-  const handleBuyNow = (product) => {
-    if (!user) {
-      localStorage.setItem("buyNowProduct", JSON.stringify(product));
-      localStorage.setItem("redirectAfterLogin", `order/${product.id}`);
-      navigate("/ulogin", { state: { from: `order/${product.id}` } });
-    } else {
-      navigate(`/order/${product.id}`, { state: { product, user } });
-    }
-  };
-
-  const totalItemsInCart = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <>
@@ -175,8 +91,7 @@ export default function Wishlist() {
                   className="btn-clear-all"
                   onClick={() => {
                     if (window.confirm("Clear your entire wishlist?")) {
-                      setWishlist([]);
-                      saveWishlist([]);
+                      clearWishlist();
                       showNotification("Wishlist cleared", "info");
                     }
                   }}
@@ -188,7 +103,7 @@ export default function Wishlist() {
           </div>
           {/* Decorative hearts */}
           <div className="wl-hero-deco">
-            {["💗","❤️","🧡","💛","💚","💙","💜"].map((h, i) => (
+            {["💛","🤍","💛","🤍","💛","🤍","💛"].map((h, i) => (
               <span key={i} className="deco-heart" style={{ animationDelay: `${i * 0.4}s`, left: `${8 + i * 13}%` }}>{h}</span>
             ))}
           </div>
@@ -209,90 +124,19 @@ export default function Wishlist() {
             </div>
           ) : (
             <div className="wl-grid">
-              {wishlist.map((item, index) => {
-                const inCart = cart.find((c) => c.id === item.id);
-                const isRemoving = removingId === item.id;
-
-                return (
-                  <div
-                    key={item.id}
-                    className={`wl-card ${isRemoving ? "removing" : ""}`}
-                    style={{ animationDelay: `${index * 0.06}s` }}
-                  >
-                    {/* Remove button */}
-                    <button
-                      className="wl-remove"
-                      onClick={() => removeFromWishlist(item.id)}
-                      title="Remove from wishlist"
-                    >
-                      ✕
-                    </button>
-
-                    {/* Image */}
-                    <div className="wl-img-wrap">
-                      <img
-                        src={
-                          item.image
-                            ? `${import.meta.env.VITE_API_URL}/uploads/${item.image}`
-                            : "https://placehold.co/300x220/f1f5f9/94a3b8?text=No+Image"
-                        }
-                        alt={item.name}
-                        className="wl-img"
-                        onError={(e) => {
-                          e.target.src = "https://placehold.co/300x220/f1f5f9/94a3b8?text=No+Image";
-                          e.target.onerror = null;
-                        }}
-                      />
-                      {item.stock <= 0 && (
-                        <div className="wl-out-badge">Out of Stock</div>
-                      )}
-                      {item.stock > 0 && item.stock < 10 && (
-                        <div className="wl-low-badge">Only {item.stock} left</div>
-                      )}
-                      {inCart && (
-                        <div className="wl-in-cart-badge">In Cart ×{inCart.quantity}</div>
-                      )}
-                      <div className="wl-heart-stamp">❤️</div>
-                    </div>
-
-                    {/* Info */}
-                    <div className="wl-card-body">
-                      <h3 className="wl-name">{item.name || "Unnamed Product"}</h3>
-                      {item.description && (
-                        <p className="wl-desc">
-                          {item.description.length > 80
-                            ? `${item.description.slice(0, 80)}...`
-                            : item.description}
-                        </p>
-                      )}
-                      <div className="wl-price-row">
-                        <span className="wl-price">${parseFloat(item.price || 0).toFixed(2)}</span>
-                        <span className={`wl-stock ${item.stock <= 0 ? "out" : item.stock < 10 ? "low" : "ok"}`}>
-                          {item.stock <= 0 ? "Out of stock" : `${item.stock} in stock`}
-                        </span>
-                      </div>
-
-                      {/* Actions */}
-                      <div className="wl-actions">
-                        <button
-                          className="wl-btn-cart"
-                          onClick={() => addToCart(item)}
-                          disabled={item.stock <= 0}
-                        >
-                          {inCart ? `🛒 Add More (${inCart.quantity})` : "🛒 Add to Cart"}
-                        </button>
-                        <button
-                          className="wl-btn-buy"
-                          onClick={() => handleBuyNow(item)}
-                          disabled={item.stock <= 0}
-                        >
-                          ⚡ Buy Now
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+              {wishlist.map((item) => (
+                <ProductCard
+                  key={item.id}
+                  product={item}
+                  cartQty={quantityOf(item.id)}
+                  wishlisted
+                  className={removingId === item.id ? "removing" : ""}
+                  onOpen={setSelectedProduct}
+                  onAddToCart={addToCart}
+                  onBuyNow={buyNow}
+                  onToggleWishlist={removeFromWishlist}
+                />
+              ))}
             </div>
           )}
         </div>
@@ -304,16 +148,7 @@ export default function Wishlist() {
               <span>🛒 {totalItemsInCart} item{totalItemsInCart !== 1 ? "s" : ""} in your cart</span>
               <button
                 className="cta-checkout"
-                onClick={() => {
-                  if (!user) {
-                    localStorage.setItem("shoppingCart", JSON.stringify(cart));
-                    localStorage.setItem("redirectAfterLogin", "checkout");
-                    navigate("/ulogin", { state: { from: "checkout" } });
-                  } else {
-                    localStorage.setItem("shoppingCart", JSON.stringify(cart));
-                    navigate("/checkout", { state: { cart, user } });
-                  }
-                }}
+                onClick={() => checkout(cart)}
               >
                 Checkout Now →
               </button>
@@ -322,6 +157,16 @@ export default function Wishlist() {
         )}
       </div>
 
+      {selectedProduct && (
+        <ProductModal
+          product={selectedProduct}
+          cartQty={quantityOf(selectedProduct.id)}
+          onClose={() => setSelectedProduct(null)}
+          onAddToCart={addToCart}
+          onBuyNow={buyNow}
+        />
+      )}
+
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Mulish:wght@300;400;500;600;700&display=swap');
 
@@ -329,7 +174,7 @@ export default function Wishlist() {
 
         .wl-page {
           min-height: 100vh;
-          background: #fdf4f4;
+          background: #f0f1f9;
           font-family: 'Mulish', sans-serif;
           padding-bottom: 6rem;
         }
@@ -352,8 +197,8 @@ export default function Wishlist() {
           from { opacity: 0; transform: translateX(80px); }
           to   { opacity: 1; transform: translateX(0); }
         }
-        .notif-success { background: #1e293b; color: white; }
-        .notif-info    { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+        .notif-success { background: #161c43; color: white; }
+        .notif-info    { background: #edeef8; color: #4b4e65; border: 1px solid #ddddf0; }
 
         /* ── NAV ── */
         .wl-nav {
@@ -375,7 +220,7 @@ export default function Wishlist() {
         }
         .wl-nav-back {
           text-decoration: none;
-          color: #e11d48;
+          color: #4318d1;
           font-weight: 700;
           font-size: 0.875rem;
           transition: gap 0.2s;
@@ -386,7 +231,7 @@ export default function Wishlist() {
           font-family: 'Syne', sans-serif;
           font-size: 1.3rem;
           font-weight: 800;
-          color: #1e293b;
+          color: #161c43;
         }
         .wl-nav-right {
           display: flex;
@@ -402,8 +247,8 @@ export default function Wishlist() {
           position: absolute;
           top: -6px;
           right: -8px;
-          background: #e11d48;
-          color: white;
+          background: #4318d1;
+          color: #ffffff;
           font-size: 0.65rem;
           font-weight: 800;
           width: 18px;
@@ -417,8 +262,8 @@ export default function Wishlist() {
         .wl-avatar {
           width: 36px;
           height: 36px;
-          background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
-          color: white;
+          background: linear-gradient(135deg, #4318d1 0%, #2e0f9e 100%);
+          color: #ffffff;
           border-radius: 50%;
           display: flex;
           align-items: center;
@@ -431,8 +276,8 @@ export default function Wishlist() {
 
         /* ── HERO ── */
         .wl-hero {
-          background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 60%, #fecdd3 100%);
-          border-bottom: 2px solid #fda4af;
+          background: linear-gradient(135deg, #f7f7fd 0%, #f0f1f9 60%, #dfdff1 100%);
+          border-bottom: 2px solid #cdcedf;
           padding: 3rem 2rem 2.5rem;
           position: relative;
           overflow: hidden;
@@ -452,12 +297,12 @@ export default function Wishlist() {
           font-family: 'Syne', sans-serif;
           font-size: 2.8rem;
           font-weight: 800;
-          color: #881337;
+          color: #23284d;
           line-height: 1;
           margin-bottom: 0.5rem;
         }
         .wl-hero-sub {
-          color: #9f1239;
+          color: #23284d;
           font-size: 1rem;
           font-weight: 500;
           opacity: 0.8;
@@ -468,8 +313,8 @@ export default function Wishlist() {
           flex-wrap: wrap;
         }
         .btn-move-all {
-          background: #e11d48;
-          color: white;
+          background: #4318d1;
+          color: #ffffff;
           border: none;
           padding: 0.75rem 1.5rem;
           border-radius: 50px;
@@ -478,13 +323,13 @@ export default function Wishlist() {
           cursor: pointer;
           font-family: 'Mulish', sans-serif;
           transition: all 0.2s;
-          box-shadow: 0 4px 14px rgba(225,29,72,0.35);
+          box-shadow: 0 4px 14px rgba(67,24,209,0.35);
         }
-        .btn-move-all:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(225,29,72,0.45); }
+        .btn-move-all:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(67,24,209,0.45); }
         .btn-clear-all {
           background: white;
-          color: #e11d48;
-          border: 2px solid #fda4af;
+          color: #4318d1;
+          border: 2px solid #cdcedf;
           padding: 0.75rem 1.5rem;
           border-radius: 50px;
           font-weight: 700;
@@ -493,7 +338,7 @@ export default function Wishlist() {
           font-family: 'Mulish', sans-serif;
           transition: all 0.2s;
         }
-        .btn-clear-all:hover { border-color: #e11d48; background: #fff1f2; }
+        .btn-clear-all:hover { border-color: #6d3df0; background: #f7f7fd; }
 
         /* Floating hearts */
         .wl-hero-deco { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
@@ -522,7 +367,7 @@ export default function Wishlist() {
           padding: 5rem 2rem;
           background: white;
           border-radius: 24px;
-          border: 2px dashed #fda4af;
+          border: 2px dashed #cdcedf;
         }
         .empty-heart {
           font-size: 5rem;
@@ -537,35 +382,35 @@ export default function Wishlist() {
           font-family: 'Syne', sans-serif;
           font-size: 1.8rem;
           font-weight: 800;
-          color: #1e293b;
+          color: #161c43;
           margin-bottom: 0.75rem;
         }
-        .wl-empty p { color: #64748b; font-size: 1rem; margin-bottom: 2rem; max-width: 380px; margin-left: auto; margin-right: auto; }
+        .wl-empty p { color: #666a89; font-size: 1rem; margin-bottom: 2rem; max-width: 380px; margin-left: auto; margin-right: auto; }
         .empty-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
         .btn-browse {
-          background: #e11d48;
-          color: white;
+          background: #4318d1;
+          color: #ffffff;
           text-decoration: none;
           padding: 0.8rem 2rem;
           border-radius: 50px;
           font-weight: 700;
           font-size: 0.9rem;
           transition: all 0.2s;
-          box-shadow: 0 4px 14px rgba(225,29,72,0.3);
+          box-shadow: 0 4px 14px rgba(67,24,209,0.3);
         }
-        .btn-browse:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(225,29,72,0.4); }
+        .btn-browse:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(67,24,209,0.4); }
         .btn-browse-outline {
           background: white;
-          color: #e11d48;
+          color: #4318d1;
           text-decoration: none;
           padding: 0.8rem 2rem;
           border-radius: 50px;
           font-weight: 700;
           font-size: 0.9rem;
-          border: 2px solid #fda4af;
+          border: 2px solid #cdcedf;
           transition: all 0.2s;
         }
-        .btn-browse-outline:hover { border-color: #e11d48; background: #fff1f2; }
+        .btn-browse-outline:hover { border-color: #6d3df0; background: #f7f7fd; }
 
         /* ── GRID ── */
         .wl-grid {
@@ -575,111 +420,14 @@ export default function Wishlist() {
         }
 
         /* ── CARD ── */
-        .wl-card {
-          background: white;
-          border-radius: 20px;
-          overflow: hidden;
-          box-shadow: 0 4px 20px rgba(0,0,0,0.07);
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          animation: cardIn 0.4s cubic-bezier(.34,1.56,.64,1) both;
-          transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
-        }
         @keyframes cardIn {
           from { opacity: 0; transform: translateY(20px) scale(0.96); }
           to   { opacity: 1; transform: translateY(0) scale(1); }
         }
-        .wl-card:hover {
-          transform: translateY(-6px);
-          box-shadow: 0 16px 40px rgba(225,29,72,0.12);
-        }
-        .wl-card.removing {
-          opacity: 0;
-          transform: scale(0.9) translateY(10px);
-          pointer-events: none;
-        }
 
         /* Remove btn */
-        .wl-remove {
-          position: absolute;
-          top: 0.75rem;
-          right: 0.75rem;
-          z-index: 10;
-          width: 28px;
-          height: 28px;
-          background: rgba(255,255,255,0.9);
-          border: none;
-          border-radius: 50%;
-          font-size: 0.7rem;
-          font-weight: 800;
-          color: #94a3b8;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          transition: all 0.2s;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .wl-remove:hover { background: #e11d48; color: white; transform: scale(1.1); }
 
         /* Image */
-        .wl-img-wrap {
-          position: relative;
-          height: 200px;
-          overflow: hidden;
-          background: #f8fafc;
-        }
-        .wl-img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          transition: transform 0.4s ease;
-        }
-        .wl-card:hover .wl-img { transform: scale(1.06); }
-        .wl-out-badge {
-          position: absolute;
-          top: 0.75rem;
-          left: 0.75rem;
-          background: #dc2626;
-          color: white;
-          font-size: 0.72rem;
-          font-weight: 800;
-          padding: 0.25rem 0.6rem;
-          border-radius: 50px;
-          text-transform: uppercase;
-          letter-spacing: 0.04em;
-        }
-        .wl-low-badge {
-          position: absolute;
-          top: 0.75rem;
-          left: 0.75rem;
-          background: #f59e0b;
-          color: white;
-          font-size: 0.72rem;
-          font-weight: 800;
-          padding: 0.25rem 0.6rem;
-          border-radius: 50px;
-        }
-        .wl-in-cart-badge {
-          position: absolute;
-          bottom: 0.75rem;
-          left: 0.75rem;
-          background: #3b82f6;
-          color: white;
-          font-size: 0.72rem;
-          font-weight: 800;
-          padding: 0.25rem 0.6rem;
-          border-radius: 50px;
-        }
-        .wl-heart-stamp {
-          position: absolute;
-          bottom: 0.75rem;
-          right: 0.75rem;
-          font-size: 1.3rem;
-          filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
-          animation: heartbeat 1.8s ease-in-out infinite;
-        }
         @keyframes heartbeat {
           0%,100% { transform: scale(1); }
           15%      { transform: scale(1.2); }
@@ -688,61 +436,9 @@ export default function Wishlist() {
         }
 
         /* Card body */
-        .wl-card-body { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; gap: 0.6rem; }
-        .wl-name { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: #1e293b; line-height: 1.3; }
-        .wl-desc { font-size: 0.8rem; color: #94a3b8; line-height: 1.5; }
-        .wl-price-row { display: flex; align-items: center; justify-content: space-between; margin-top: 0.25rem; }
-        .wl-price { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; color: #e11d48; }
-        .wl-stock { font-size: 0.78rem; font-weight: 600; }
-        .wl-stock.ok  { color: #059669; }
-        .wl-stock.low { color: #d97706; }
-        .wl-stock.out { color: #dc2626; }
 
         /* Actions */
-        .wl-actions { display: flex; gap: 0.5rem; margin-top: auto; padding-top: 0.75rem; }
-        .wl-btn-cart {
-          flex: 2;
-          background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
-          color: white;
-          border: none;
-          padding: 0.7rem 0.75rem;
-          border-radius: 10px;
-          font-size: 0.82rem;
-          font-weight: 700;
-          cursor: pointer;
-          font-family: 'Mulish', sans-serif;
-          transition: all 0.2s;
-        }
-        .wl-btn-cart:hover:not(:disabled) {
-          transform: translateY(-2px);
-          box-shadow: 0 4px 14px rgba(225,29,72,0.35);
-        }
-        .wl-btn-buy {
-          flex: 1;
-          background: #1e293b;
-          color: white;
-          border: none;
-          padding: 0.7rem 0.75rem;
-          border-radius: 10px;
-          font-size: 0.82rem;
-          font-weight: 700;
-          cursor: pointer;
-          font-family: 'Mulish', sans-serif;
-          transition: all 0.2s;
-        }
-        .wl-btn-buy:hover:not(:disabled) {
-          transform: translateY(-2px);
-          box-shadow: 0 4px 14px rgba(30,41,59,0.3);
-          background: #0f172a;
-        }
         .wl-btn-cart:disabled,
-        .wl-btn-buy:disabled {
-          background: #e2e8f0;
-          color: #94a3b8;
-          cursor: not-allowed;
-          transform: none;
-          box-shadow: none;
-        }
 
         /* ── CART CTA BANNER ── */
         .wl-cart-cta {
@@ -750,7 +446,7 @@ export default function Wishlist() {
           bottom: 0;
           left: 0;
           right: 0;
-          background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+          background: linear-gradient(135deg, #161c43 0%, #0e122b 100%);
           padding: 1rem 2rem;
           z-index: 200;
           box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
@@ -767,8 +463,8 @@ export default function Wishlist() {
           font-size: 0.95rem;
         }
         .cta-checkout {
-          background: #e11d48;
-          color: white;
+          background: #4318d1;
+          color: #ffffff;
           border: none;
           padding: 0.75rem 2rem;
           border-radius: 50px;
@@ -778,9 +474,9 @@ export default function Wishlist() {
           font-family: 'Mulish', sans-serif;
           transition: all 0.2s;
           white-space: nowrap;
-          box-shadow: 0 4px 14px rgba(225,29,72,0.4);
+          box-shadow: 0 4px 14px rgba(67,24,209,0.4);
         }
-        .cta-checkout:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(225,29,72,0.5); }
+        .cta-checkout:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(67,24,209,0.5); }
 
         /* ── RESPONSIVE ── */
         @media (max-width: 768px) {

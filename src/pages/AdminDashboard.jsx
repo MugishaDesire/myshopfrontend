@@ -1,13 +1,41 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
+import Icon from "../components/Icon.jsx";
+import ProductCard from "../components/product/ProductCard.jsx";
+import { groupOrders } from "../utils/orders.js";
+import { PRODUCT_CATEGORIES as CATEGORIES, productImage } from "../utils/product.js";
 import { io } from "socket.io-client";
 
-const CATEGORIES = ["Electronics", "Fashion", "Food", "Art", "Beauty"];
 const BASE = import.meta.env.VITE_API_URL || `http://${window.location.hostname}:5000`;
+
+// ── UI helpers (presentation only) ──────────────────────────
+// Tiny trend line shown inside a stat card
+function Sparkline({ values }) {
+  const max = Math.max(...values, 1);
+  const points = values.map((v, i) => `${(i / (values.length - 1)) * 100},${30 - (v / max) * 26}`).join(" ");
+  return (
+    <svg className="sparkline" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+const STATUS_COLORS = { Delivered: "#16a34a", Paid: "#9293b9", Pending: "#6d3df0", Assigned: "#2a315e" };
+
+const NAV_ITEMS = [
+  { id: "overview", label: "Overview", icon: "home" },
+  { id: "products", label: "Products", icon: "box" },
+  { id: "orders",   label: "Orders",   icon: "cart" },
+  { id: "couriers", label: "Couriers", icon: "truck" },
+  { id: "cashout",  label: "Cashout",  icon: "wallet" },
+];
+
 
 export default function AdminDashboard({ onLogout }) {
   const navigate = useNavigate();
+
+  const [menuOpen, setMenuOpen] = useState(false); // mobile sidebar
 
   // ── Original state (unchanged) ──────────────────────────────
   const [products, setProducts] = useState([]);
@@ -15,7 +43,7 @@ export default function AdminDashboard({ onLogout }) {
   const [newItem,  setNewItem]  = useState({ name: "", price: "", stock: "", description: "", category: "", imageFile: null });
   const [editId,   setEditId]   = useState(null);
   const [editItem, setEditItem] = useState({ name: "", price: "", stock: "", description: "", category: "", imageFile: null });
-  const [activeTab, setActiveTab] = useState("products");
+  const [activeTab, setActiveTab] = useState("overview");
   const [loading,   setLoading]   = useState({ products: true, orders: true });
   const [error,     setError]     = useState("");
   const [success,   setSuccess]   = useState("");
@@ -115,58 +143,7 @@ export default function AdminDashboard({ onLogout }) {
     navigate("/login", { replace: true });
   };
 
-  const enrichedOrders = useMemo(() => {
-    return orders.map(order => {
-      const product      = products.find(p => p.id === order.product_id);
-      const productPrice = product ? parseFloat(product.price) : 0;
-      const quantity     = parseInt(order.qty) || 1;
-      return {
-        ...order,
-        productName:  product ? product.name : `Product #${order.product_id}`,
-        productPrice,
-        total: productPrice * quantity,
-      };
-    });
-  }, [orders, products]);
-
-  const groupedOrders = useMemo(() => {
-    const orderGroups = {};
-    enrichedOrders.forEach(order => {
-      const orderTime = new Date(order.created_at || order.date || Date.now());
-      const timeKey   = Math.floor(orderTime.getTime() / (60 * 1000));
-      const groupKey  = `${order.cust_phone}_${order.location}_${timeKey}`;
-      if (!orderGroups[groupKey]) {
-        orderGroups[groupKey] = {
-          id:         order.id,
-          cust_name:  order.cust_name,
-          cust_phone: order.cust_phone,
-          cust_email: order.cust_email,
-          location:   order.location,
-          status:     order.status,
-          courier_id: order.courier_id,
-          created_at: order.created_at || order.date,
-          items:      [],
-          orderIds:   [],
-        };
-      }
-      orderGroups[groupKey].items.push({
-        id:          order.id,
-        productName: order.productName,
-        qty:         order.qty,
-        price:       order.productPrice,
-        subtotal:    order.total,
-      });
-      orderGroups[groupKey].orderIds.push(order.id);
-      const statusPriority = { Delivered: 4, Assigned: 3, Paid: 2, Pending: 1 };
-      if ((statusPriority[order.status] || 0) > (statusPriority[orderGroups[groupKey].status] || 0))
-        orderGroups[groupKey].status = order.status;
-    });
-    return Object.values(orderGroups).map(group => ({
-      ...group,
-      totalAmount: group.items.reduce((sum, item) => sum + item.subtotal, 0),
-      totalItems:  group.items.reduce((sum, item) => sum + item.qty,      0),
-    })).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-  }, [enrichedOrders]);
+  const groupedOrders = useMemo(() => groupOrders(orders, products), [orders, products]);
 
   const pendingOrders = useMemo(() =>
     groupedOrders.filter(o => o.status !== "Delivered" && o.status !== "Paid").length,
@@ -475,6 +452,62 @@ export default function AdminDashboard({ onLogout }) {
     });
   };
 
+  // ── Overview data (derived from orders already loaded) ──────
+  const monthlySales = useMemo(() => {
+    const now = new Date();
+    return Array.from({ length: 6 }, (_, i) => {
+      const month = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+      const inMonth = groupedOrders.filter(o => {
+        const d = new Date(o.created_at);
+        return d.getFullYear() === month.getFullYear() && d.getMonth() === month.getMonth();
+      });
+      return {
+        label:   month.toLocaleString("en-US", { month: "short" }),
+        revenue: inMonth.reduce((sum, o) => sum + o.totalAmount, 0),
+        orders:  inMonth.length,
+      };
+    });
+  }, [groupedOrders]);
+
+  const statusBreakdown = useMemo(() => {
+    let start = 0; // where each donut slice begins, in percent
+    return Object.entries(STATUS_COLORS).map(([status, color]) => {
+      const count = groupedOrders.filter(o => o.status === status).length;
+      const percent = groupedOrders.length ? (count / groupedOrders.length) * 100 : 0;
+      const slice = { status, color, count, percent, start };
+      start += percent;
+      return slice;
+    });
+  }, [groupedOrders]);
+
+  const topProducts = useMemo(() => {
+    const totals = {};
+    groupedOrders.flatMap(group => group.items).forEach(item => {
+      totals[item.productId] ??= { id: item.productId, name: item.productName, sold: 0, revenue: 0 };
+      totals[item.productId].sold    += item.qty;
+      totals[item.productId].revenue += item.subtotal;
+    });
+    return Object.values(totals).sort((a, b) => b.revenue - a.revenue).slice(0, 5);
+  }, [groupedOrders]);
+
+  const customerCount = useMemo(() =>
+    new Set(groupedOrders.map(o => o.cust_phone).filter(Boolean)).size,
+  [groupedOrders]);
+
+  const money = (n) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const chartMax = Math.max(...monthlySales.map(m => m.revenue), 1) * 1.15;
+  const chartX = (i) => ((i + 0.5) / monthlySales.length) * 100;
+  const chartY = (v) => 100 - (v / chartMax) * 100;
+  const chartLine = monthlySales.map((m, i) => `${chartX(i)},${chartY(m.revenue)}`).join(" ");
+
+  const adminName = adminProfile?.name?.split(" ")[0] || adminUser?.name?.split(" ")[0] || "Admin";
+  const adminEmail = adminProfile?.email || adminUser?.email || "";
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const pageTitle = NAV_ITEMS.find(n => n.id === activeTab)?.label;
+
+  const openTab = (tab) => { setActiveTab(tab); setMenuOpen(false); };
+
   return (
     <>
       {/* ══════════════════════════════════════════════════════
@@ -650,43 +683,191 @@ export default function AdminDashboard({ onLogout }) {
         </div>
       )}
 
-      <div className="dashboard-container">
+      <div className="admin-layout">
 
-        {/* ── Header ── */}
-        <header className="dashboard-header">
-          <div className="header-content">
-            <div className="header-left">
-              <h1 className="dashboard-title"><span className="title-icon">📊</span>Admin Dashboard</h1>
-              <div className="welcome-badge">
-                <span className="welcome-text">Welcome back,</span>
-                <span className="admin-name">
-                  {adminProfile?.name?.split(" ")[0] || adminUser?.name?.split(" ")[0] || "Admin"}
-                </span>
-              </div>
+        {/* ── Sidebar ── */}
+        {menuOpen && <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} />}
+        <aside className={`sidebar ${menuOpen ? "open" : ""}`}>
+          <div className="brand">
+            <div className="brand-logo"><Icon name="cart" size={22} /></div>
+            <div><strong>MyShop</strong><span>Shop Smart, Live Better</span></div>
+          </div>
+
+          <nav className="side-nav">
+            {NAV_ITEMS.map(item => (
+              <button key={item.id} className={`side-link ${activeTab === item.id ? "active" : ""}`} onClick={() => openTab(item.id)}>
+                <Icon name={item.icon} />
+                <span>{item.label}</span>
+                {item.id === "orders" && unassignedOrders.length > 0 && <span className="tab-badge">{unassignedOrders.length}</span>}
+              </button>
+            ))}
+          </nav>
+
+          <div className="side-footer">
+            <div className="side-user">
+              <div className="user-avatar">{adminName[0]?.toUpperCase()}</div>
+              <div className="side-user-info"><strong>{adminName}</strong><span>{adminEmail}</span></div>
             </div>
-            <button className="logout-button" onClick={handleLogout}><span className="logout-icon">🚪</span><span className="logout-text">Logout</span></button>
+            <button className="side-link" onClick={handleLogout}><Icon name="logout" /><span>Logout</span></button>
           </div>
-          <div className="stats-grid">
-            <div className="stat-card"><div className="stat-icon">📦</div><div className="stat-content"><span className="stat-label">Total Products</span><span className="stat-value">{products.length}</span></div></div>
-            <div className="stat-card"><div className="stat-icon">📋</div><div className="stat-content"><span className="stat-label">Total Orders</span><span className="stat-value">{groupedOrders.length}</span></div></div>
-            <div className="stat-card"><div className="stat-icon">⏳</div><div className="stat-content"><span className="stat-label">Pending Orders</span><span className="stat-value">{pendingOrders}</span></div></div>
-            <div className="stat-card"><div className="stat-icon">🚚</div><div className="stat-content"><span className="stat-label">Couriers</span><span className="stat-value">{couriers.length}</span></div></div>
-          </div>
-        </header>
+        </aside>
+
+        <div className="main-column">
+
+          {/* ── Top bar ── */}
+          <header className="topbar">
+            <button className="menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Icon name="menu" size={24} /></button>
+            <h1>{pageTitle}</h1>
+            <div className="topbar-user">
+              <div className="user-avatar">{adminName[0]?.toUpperCase()}</div>
+              <span>{adminName}</span>
+            </div>
+          </header>
+
+          <main className="dashboard-container">
 
         {/* ── Notifications ── */}
-        {error   && <div className="notification error"><span>⚠️</span><span>{error}</span></div>}
-        {success && <div className="notification success"><span>✅</span><span>{success}</span></div>}
+        {error   && <div className="notification error" role="alert"><span>⚠️</span><span>{error}</span></div>}
+        {success && <div className="notification success" role="status"><span>✅</span><span>{success}</span></div>}
 
-        {/* ── Tabs ── */}
-        <div className="tab-navigation">
-          <button className={`tab-button ${activeTab === "products" ? "active" : ""}`} onClick={() => setActiveTab("products")}><span>📦</span><span>Products</span></button>
-          <button className={`tab-button ${activeTab === "orders" ? "active" : ""}`} onClick={() => setActiveTab("orders")}>
-            <span>📋</span><span>Orders</span>
-            {unassignedOrders.length > 0 && <span className="tab-badge">{unassignedOrders.length}</span>}
-          </button>
-          <button className={`tab-button ${activeTab === "couriers" ? "active" : ""}`} onClick={() => setActiveTab("couriers")}><span>🚚</span><span>Couriers</span></button>
+        {/* ══════════════════════════════════════════════════════
+            OVERVIEW TAB
+        ══════════════════════════════════════════════════════ */}
+        {activeTab === "overview" && (
+          <>
+            <div className="greeting">
+              <h2>👋 {greeting}, {adminName}</h2>
+              <p>Here's what's happening with your store today.</p>
+            </div>
+
+            <div className="stats-grid">
+              <div className="stat-card violet">
+                <div className="stat-icon"><Icon name="chart" size={24} /></div>
+                <div className="stat-content"><span className="stat-label">Total Revenue</span><span className="stat-value">{money(salesByStatus.total)}</span><span className="stat-note">All orders</span></div>
+                <Sparkline values={monthlySales.map(m => m.revenue)} />
+              </div>
+              <div className="stat-card blue">
+                <div className="stat-icon"><Icon name="cart" size={24} /></div>
+                <div className="stat-content"><span className="stat-label">Total Orders</span><span className="stat-value">{groupedOrders.length}</span><span className="stat-note">{pendingOrders} pending or assigned</span></div>
+                <Sparkline values={monthlySales.map(m => m.orders)} />
+              </div>
+              <div className="stat-card green">
+                <div className="stat-icon"><Icon name="users" size={24} /></div>
+                <div className="stat-content"><span className="stat-label">Customers</span><span className="stat-value">{customerCount}</span><span className="stat-note">Unique phone numbers</span></div>
+              </div>
+              <div className="stat-card indigo">
+                <div className="stat-icon"><Icon name="box" size={24} /></div>
+                <div className="stat-content"><span className="stat-label">Total Products</span><span className="stat-value">{products.length}</span><span className="stat-note">{couriers.length} courier{couriers.length !== 1 ? "s" : ""}</span></div>
+              </div>
+            </div>
+
+            <div className="overview-grid">
+              <section className="panel">
+                <div className="panel-header"><h3><Icon name="chart" /> Revenue Overview</h3><span className="panel-hint">Last 6 months</span></div>
+                <div className="chart">
+                  <div className="chart-y">
+                    {[1, 0.75, 0.5, 0.25, 0].map(f => <span key={f}>${Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(chartMax * f)}</span>)}
+                  </div>
+                  <div className="chart-plot">
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                      {[0, 25, 50, 75, 100].map(y => <line key={y} x1="0" x2="100" y1={y} y2={y} className="grid-line" />)}
+                      <polygon points={`${chartX(0)},100 ${chartLine} ${chartX(monthlySales.length - 1)},100`} className="chart-area" />
+                      <polyline points={chartLine} className="chart-stroke" />
+                    </svg>
+                    {monthlySales.map((m, i) => (
+                      <div key={m.label} className="chart-hit" style={{ left: `${chartX(i)}%`, width: `${100 / monthlySales.length}%` }} tabIndex={0} aria-label={`${m.label}: ${money(m.revenue)}`}>
+                        <span className="chart-dot" style={{ top: `${chartY(m.revenue)}%` }} />
+                        <span className="chart-tip" style={{ top: `${chartY(m.revenue)}%` }}>{money(m.revenue)}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="chart-x">{monthlySales.map(m => <span key={m.label}>{m.label}</span>)}</div>
+                </div>
+              </section>
+
+              <section className="panel">
+                <div className="panel-header"><h3><Icon name="box" /> Orders by Status</h3><button className="link-button" onClick={() => openTab("orders")}>View All →</button></div>
+                <div className="donut-wrap">
+                  <div className="donut">
+                    <svg viewBox="0 0 42 42">
+                      <circle cx="21" cy="21" r="16" fill="none" stroke="#ebecf7" strokeWidth="6" />
+                      {statusBreakdown.filter(s => s.count > 0).map(s => (
+                        <circle key={s.status} cx="21" cy="21" r="16" fill="none" stroke={s.color} strokeWidth="6" pathLength="100"
+                          strokeDasharray={`${Math.max(s.percent - 0.8, 0.1)} 100`} strokeDashoffset={-s.start} transform="rotate(-90 21 21)">
+                          <title>{`${s.status}: ${s.count}`}</title>
+                        </circle>
+                      ))}
+                    </svg>
+                    <div className="donut-center"><strong>{groupedOrders.length}</strong><span>Total Orders</span></div>
+                  </div>
+                  <ul className="legend">
+                    {statusBreakdown.map(s => (
+                      <li key={s.status}><i style={{ background: s.color }} /><div><strong>{s.status}</strong><span>{s.count} ({s.percent.toFixed(1)}%)</span></div></li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+
+              <section className="panel">
+                <div className="panel-header"><h3><Icon name="cart" /> Recent Orders</h3><button className="link-button" onClick={() => openTab("orders")}>View All →</button></div>
+                {loading.orders ? <div className="loading-state"><div className="spinner"></div></div>
+                : groupedOrders.length === 0 ? <p className="panel-empty">No orders yet.</p> : (
+                  <div className="table-scroll">
+                    <table className="orders-table">
+                      <thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+                      <tbody>
+                        {groupedOrders.slice(0, 5).map(o => (
+                          <tr key={o.id}>
+                            <td>#{o.id}</td>
+                            <td>{o.cust_name}</td>
+                            <td>{formatDate(o.created_at)}</td>
+                            <td><strong>{money(o.totalAmount)}</strong></td>
+                            <td><span className={`status ${o.status?.toLowerCase()}`}>{o.status}</span></td>
+                            <td><button className="link-button" onClick={() => setDetailsModal(o)}>View</button></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+
+              <section className="panel">
+                <div className="panel-header"><h3>🏆 Top Selling Products</h3><button className="link-button" onClick={() => openTab("products")}>View All →</button></div>
+                {topProducts.length === 0 ? <p className="panel-empty">No sales yet.</p> : (
+                  <ul className="top-list">
+                    {topProducts.map(t => {
+                      const image = products.find(p => p.id === t.id)?.image;
+                      return (
+                        <li key={t.id}>
+                          <div className="top-thumb">{image ? <img src={productImage({ image })} alt="" /> : <Icon name="box" />}</div>
+                          <div className="top-info"><strong>{t.name}</strong><span>{t.sold} sold</span></div>
+                          <b>{money(t.revenue)}</b>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </section>
+            </div>
+
+        <div className="revenue-summary">
+          <h2 className="summary-header"><span className="header-icon">💰</span>Revenue by Status</h2>
+          <div className="summary-content">
+            <div className="total-revenue">
+              <span className="revenue-label">Total Revenue</span>
+              <span className="revenue-amount">${salesByStatus.total.toFixed(2)}</span>
+            </div>
+            <div className="revenue-breakdown">
+              <div className="revenue-item pending"><span>⏳ Pending</span><strong>${salesByStatus.pending.toFixed(2)}</strong></div>
+              <div className="revenue-item paid"><span>💳 Paid</span><strong>${salesByStatus.paid.toFixed(2)}</strong></div>
+              <div className="revenue-item delivered"><span>✅ Delivered</span><strong>${salesByStatus.delivered.toFixed(2)}</strong></div>
+            </div>
+            <div className="orders-count">From {groupedOrders.length} order{groupedOrders.length !== 1 ? "s" : ""}</div>
+          </div>
         </div>
+          </>
+        )}
 
         {/* ══════════════════════════════════════════════════════
             PRODUCTS TAB
@@ -727,9 +908,8 @@ export default function AdminDashboard({ onLogout }) {
                 <div className="empty-state"><span className="empty-icon">📦</span><h3>No Products Found</h3><p>Add your first product using the form above</p></div>
               ) : (
                 <div className="product-grid">
-                  {products.map(p => (
+                  {products.map(p => editId === p.id ? (
                     <div key={p.id} className="product-card">
-                      {editId === p.id ? (
                         <div className="edit-form">
                           <h3>Edit Product</h3>
                           <div className="edit-grid">
@@ -770,29 +950,14 @@ export default function AdminDashboard({ onLogout }) {
                             <button className="cancel-button" onClick={() => setEditId(null)}>Cancel</button>
                           </div>
                         </div>
-                      ) : (
-                        <>
-                          <div className="product-image-container">
-                            {p.image
-                              ? <img src={`${BASE}/uploads/${p.image}`} alt={p.name} onError={e => { e.target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23e2e8f0'/%3E%3C/svg%3E"; }} />
-                              : <div className="no-image">📷</div>}
-                          </div>
-                          <div className="product-details">
-                            <h3 className="product-title">{p.name}</h3>
-                            <div className="product-meta">
-                              <span className="product-price">${parseFloat(p.price || 0).toFixed(2)}</span>
-                              <span className={`stock-badge ${p.stock < 10 ? "low" : p.stock < 50 ? "medium" : "high"}`}>Stock: {p.stock}</span>
-                              {p.category && <span className="category-badge">{p.category}</span>}
-                            </div>
-                            {p.description && <p className="product-description">{p.description.length > 60 ? p.description.slice(0, 60) + "..." : p.description}</p>}
-                          </div>
-                          <div className="product-actions">
-                            <button className="action-button edit"   onClick={() => startEdit(p)}><span>✏️</span>Edit</button>
-                            <button className="action-button delete" onClick={() => deleteProduct(p.id, p.name)}><span>🗑️</span>Delete</button>
-                          </div>
-                        </>
-                      )}
                     </div>
+                  ) : (
+                    <ProductCard key={p.id} product={p}>
+                      <div className="product-actions">
+                        <button className="action-button edit"   onClick={() => startEdit(p)}><span>✏️</span>Edit</button>
+                        <button className="action-button delete" onClick={() => deleteProduct(p.id, p.name)}><span>🗑️</span>Delete</button>
+                      </div>
+                    </ProductCard>
                   ))}
                 </div>
               )}
@@ -1047,111 +1212,88 @@ export default function AdminDashboard({ onLogout }) {
           </>
         )}
 
-        {/* ══════════════════════════════════════════════════════
-            CASHOUT SECTION
-        ══════════════════════════════════════════════════════ */}
-        <div className="cashout-section">
-          <h2 className="cashout-title"><span>💸</span> Cashout</h2>
-          <p className="cashout-subtitle">Transfer money directly to any MTN or Airtel Rwanda mobile money number.</p>
-          {cashoutStatus === "successful" ? (
-            <div className="cashout-success">
-              <div className="cashout-success-icon">🎉</div>
-              <h3>Transfer Successful!</h3>
-              <p>Money has been sent to <strong>{cashout.phone}</strong></p>
-              <p className="cashout-ref">Reference: {cashoutRef}</p>
-              <button className="cashout-reset-btn" onClick={resetCashout}>Make Another Transfer</button>
-            </div>
-          ) : (
-            <div className="cashout-form">
-              <div className="cashout-field">
-                <label>📱 Recipient Phone Number <span className="required">*</span></label>
-                <input type="tel" placeholder="078xxxxxxx" value={cashout.phone} onChange={e => { setCashout({ ...cashout, phone: e.target.value }); setCashoutError(""); }} disabled={cashoutStatus === "loading"} />
-                <small>MTN or Airtel Rwanda number only</small>
+        {activeTab === "cashout" && (
+          <div className="cashout-section">
+            <h2 className="cashout-title"><span>💸</span> Cashout</h2>
+            <p className="cashout-subtitle">Transfer money directly to any MTN or Airtel Rwanda mobile money number.</p>
+            {cashoutStatus === "successful" ? (
+              <div className="cashout-success">
+                <div className="cashout-success-icon">🎉</div>
+                <h3>Transfer Successful!</h3>
+                <p>Money has been sent to <strong>{cashout.phone}</strong></p>
+                <p className="cashout-ref">Reference: {cashoutRef}</p>
+                <button className="cashout-reset-btn" onClick={resetCashout}>Make Another Transfer</button>
               </div>
-              <div className="cashout-field">
-                <label>💰 Amount (RWF) <span className="required">*</span></label>
-                <input type="number" placeholder="e.g. 5000" min="100" value={cashout.amount} onChange={e => { setCashout({ ...cashout, amount: e.target.value }); setCashoutError(""); }} disabled={cashoutStatus === "loading"} />
-                <small>Minimum: 100 RWF</small>
-              </div>
-              {cashoutError && <div className="cashout-error">⚠️ {cashoutError}</div>}
-              {cashoutStatus === "loading" && (
-                <div className="cashout-pending">
-                  <div className="cashout-spinner"></div>
-                  <div>
-                    <p>⏳ Sending {Number(cashout.amount).toLocaleString()} RWF to {cashout.phone}...</p>
-                    <p style={{ fontSize: "0.8rem", opacity: 0.8, marginTop: 4 }}>Ref: {cashoutRef}</p>
-                  </div>
+            ) : (
+              <div className="cashout-form">
+                <div className="cashout-field">
+                  <label>📱 Recipient Phone Number <span className="required">*</span></label>
+                  <input type="tel" placeholder="078xxxxxxx" value={cashout.phone} onChange={e => { setCashout({ ...cashout, phone: e.target.value }); setCashoutError(""); }} disabled={cashoutStatus === "loading"} />
+                  <small>MTN or Airtel Rwanda number only</small>
                 </div>
-              )}
-              {cashoutStatus !== "loading" && (
-                <button className="cashout-send-btn" onClick={handleCashout} disabled={!cashout.phone || !cashout.amount}>
-                  💸 Send {cashout.amount ? `${Number(cashout.amount).toLocaleString()} RWF` : "Money"}
-                </button>
-              )}
-              {cashoutStatus === "failed" && (
-                <button className="cashout-retry-btn" onClick={resetCashout}>🔄 Reset & Try Again</button>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* ══════════════════════════════════════════════════════
-            REVENUE SUMMARY
-        ══════════════════════════════════════════════════════ */}
-        <div className="revenue-summary">
-          <h2 className="summary-header"><span className="header-icon">💰</span>Revenue Overview</h2>
-          <div className="summary-content">
-            <div className="total-revenue">
-              <span className="revenue-label">Total Revenue</span>
-              <span className="revenue-amount">${salesByStatus.total.toFixed(2)}</span>
-            </div>
-            <div className="revenue-breakdown">
-              <div className="revenue-item pending"><span>⏳ Pending</span><strong>${salesByStatus.pending.toFixed(2)}</strong></div>
-              <div className="revenue-item paid"><span>💳 Paid</span><strong>${salesByStatus.paid.toFixed(2)}</strong></div>
-              <div className="revenue-item delivered"><span>✅ Delivered</span><strong>${salesByStatus.delivered.toFixed(2)}</strong></div>
-            </div>
-            <div className="orders-count">From {groupedOrders.length} order{groupedOrders.length !== 1 ? "s" : ""}</div>
+                <div className="cashout-field">
+                  <label>💰 Amount (RWF) <span className="required">*</span></label>
+                  <input type="number" placeholder="e.g. 5000" min="100" value={cashout.amount} onChange={e => { setCashout({ ...cashout, amount: e.target.value }); setCashoutError(""); }} disabled={cashoutStatus === "loading"} />
+                  <small>Minimum: 100 RWF</small>
+                </div>
+                {cashoutError && <div className="cashout-error">⚠️ {cashoutError}</div>}
+                {cashoutStatus === "loading" && (
+                  <div className="cashout-pending">
+                    <div className="cashout-spinner"></div>
+                    <div>
+                      <p>⏳ Sending {Number(cashout.amount).toLocaleString()} RWF to {cashout.phone}...</p>
+                      <p style={{ fontSize: "0.8rem", opacity: 0.8, marginTop: 4 }}>Ref: {cashoutRef}</p>
+                    </div>
+                  </div>
+                )}
+                {cashoutStatus !== "loading" && (
+                  <button className="cashout-send-btn" onClick={handleCashout} disabled={!cashout.phone || !cashout.amount}>
+                    💸 Send {cashout.amount ? `${Number(cashout.amount).toLocaleString()} RWF` : "Money"}
+                  </button>
+                )}
+                {cashoutStatus === "failed" && (
+                  <button className="cashout-retry-btn" onClick={resetCashout}>🔄 Reset & Try Again</button>
+                )}
+              </div>
+            )}
           </div>
-        </div>
+        )}
 
+          </main>
+        </div>
       </div>
 
       <style>{`
         * { margin:0; padding:0; box-sizing:border-box; }
         html { -webkit-text-size-adjust:100%; }
-        .dashboard-container { max-width:1400px; margin:0 auto; padding:24px; background:#f8fafc; min-height:100vh; min-height:100dvh; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
-        .dashboard-header { background:linear-gradient(135deg,#1e293b,#0f172a); border-radius:20px; padding:24px; margin-bottom:24px; box-shadow:0 10px 30px rgba(0,0,0,.1); }
-        .header-content { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; gap:12px; flex-wrap:wrap; }
-        .header-left { display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
-        .dashboard-title { display:flex; align-items:center; gap:12px; font-size:28px; font-weight:700; color:white; margin:0; }
-        .title-icon { font-size:32px; }
+        .dashboard-container { max-width:1400px; margin:0 auto; padding:24px; background:#f1f1fb; min-height:100vh; min-height:100dvh; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
 
         .order-filter-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; -webkit-overflow-scrolling:touch; }
-        .ofb-btn { display:flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; border:1px solid #e2e8f0; background:#f8fafc; color:#64748b; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; white-space:nowrap; }
-        .ofb-btn:hover, .ofb-btn.active { border-color:#3b82f6; background:#eff6ff; color:#1d4ed8; }
-        .ofb-btn.ofb-pending.active, .ofb-btn.ofb-pending:hover   { background:#fffbeb; color:#92400e; border-color:#fde68a; }
-        .ofb-btn.ofb-paid.active, .ofb-btn.ofb-paid:hover         { background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; }
-        .ofb-btn.ofb-assigned.active, .ofb-btn.ofb-assigned:hover { background:#faf5ff; color:#6d28d9; border-color:#c4b5fd; }
+        .ofb-btn { display:flex; align-items:center; gap:6px; padding:8px 16px; border-radius:20px; border:1px solid #ddddf0; background:#f1f1fb; color:#666a89; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; white-space:nowrap; }
+        .ofb-btn:hover, .ofb-btn.active { border-color:#6d3df0; background:#eeeff8; color:#4318d1; }
+        .ofb-btn.ofb-pending.active, .ofb-btn.ofb-pending:hover   { background:#f6f3ff; color:#2e0f9e; border-color:#d9ccff; }
+        .ofb-btn.ofb-paid.active, .ofb-btn.ofb-paid:hover         { background:#eeeff8; color:#4318d1; border-color:#d5d6ed; }
+        .ofb-btn.ofb-assigned.active, .ofb-btn.ofb-assigned:hover { background:#f1f1fb; color:#4318d1; border-color:#cecedf; }
         .ofb-btn.ofb-delivered.active, .ofb-btn.ofb-delivered:hover { background:#f0fdf4; color:#166534; border-color:#86efac; }
         .ofb-count { background:rgba(0,0,0,.08); padding:1px 7px; border-radius:10px; font-size:11px; }
 
         /* ── Order card: customer name row ── */
         .customer-name-row { display:flex; align-items:center; gap:12px; }
-        .order-avatar { width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,#3b82f6,#2563eb); display:flex; align-items:center; justify-content:center; color:white; font-size:16px; font-weight:700; flex-shrink:0; }
+        .order-avatar { width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,#4318d1,#4318d1); display:flex; align-items:center; justify-content:center; color:#ffffff; font-size:16px; font-weight:700; flex-shrink:0; }
 
         /* ── Products preview chips ── */
-        .order-items-preview { background:white; border-radius:12px; padding:12px 14px; margin-bottom:16px; border:1px solid #e2e8f0; }
-        .order-items-preview-label { font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px; }
+        .order-items-preview { background:white; border-radius:12px; padding:12px 14px; margin-bottom:16px; border:1px solid #ddddf0; }
+        .order-items-preview-label { font-size:12px; font-weight:700; color:#666a89; text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px; }
         .order-items-chips { display:flex; flex-wrap:wrap; gap:8px; }
-        .order-item-chip { display:flex; align-items:center; gap:6px; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:20px; padding:5px 12px; font-size:13px; }
-        .chip-name { font-weight:600; color:#1e293b; }
-        .chip-qty { color:#64748b; font-size:12px; }
+        .order-item-chip { display:flex; align-items:center; gap:6px; background:#edeef8; border:1px solid #ddddf0; border-radius:20px; padding:5px 12px; font-size:13px; }
+        .chip-name { font-weight:600; color:#161c43; }
+        .chip-qty { color:#666a89; font-size:12px; }
         .chip-price { color:#059669; font-weight:700; font-size:12px; }
-        .chip-more { color:#3b82f6; font-weight:700; background:#eff6ff; border-color:#bfdbfe; }
+        .chip-more { color:#4318d1; font-weight:700; background:#eeeff8; border-color:#d5d6ed; }
 
         /* ── View Details button ── */
-        .view-details-btn { background:linear-gradient(135deg,#0ea5e9,#0284c7); color:white; border:none; padding:10px 18px; border-radius:10px; font-weight:600; font-size:13px; cursor:pointer; transition:all .2s; display:flex; align-items:center; gap:6px; }
-        .view-details-btn:hover { transform:translateY(-1px); box-shadow:0 5px 15px rgba(14,165,233,.35); }
+        .view-details-btn { background:linear-gradient(135deg,#4318d1,#4318d1); color:white; border:none; padding:10px 18px; border-radius:10px; font-weight:600; font-size:13px; cursor:pointer; transition:all .2s; display:flex; align-items:center; gap:6px; }
+        .view-details-btn:hover { transform:translateY(-1px); box-shadow:0 5px 15px rgba(67,24,209,.35); }
 
         .mark-delivered-btn { background:linear-gradient(135deg,#16a34a,#15803d); color:white; border:none; padding:10px 18px; border-radius:10px; font-weight:600; font-size:13px; cursor:pointer; transition:all .2s; }
         .mark-delivered-btn:hover { transform:translateY(-1px); box-shadow:0 5px 15px rgba(22,163,74,.3); }
@@ -1160,318 +1302,238 @@ export default function AdminDashboard({ onLogout }) {
         .details-modal-box { max-width:560px !important; }
         .details-modal-body { padding:20px 24px; max-height:65vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
         .details-modal-body::-webkit-scrollbar { width:4px; }
-        .details-modal-body::-webkit-scrollbar-track { background:#f1f5f9; border-radius:4px; }
-        .details-modal-body::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:4px; }
+        .details-modal-body::-webkit-scrollbar-track { background:#edeef8; border-radius:4px; }
+        .details-modal-body::-webkit-scrollbar-thumb { background:#cdcedf; border-radius:4px; }
 
-        .details-customer-card { display:flex; align-items:center; gap:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:14px 16px; margin-bottom:16px; flex-wrap:wrap; }
-        .details-customer-avatar { width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg,#3b82f6,#2563eb); display:flex; align-items:center; justify-content:center; color:white; font-size:20px; font-weight:700; flex-shrink:0; }
+        .details-customer-card { display:flex; align-items:center; gap:14px; background:#f1f1fb; border:1px solid #ddddf0; border-radius:14px; padding:14px 16px; margin-bottom:16px; flex-wrap:wrap; }
+        .details-customer-avatar { width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg,#4318d1,#4318d1); display:flex; align-items:center; justify-content:center; color:#ffffff; font-size:20px; font-weight:700; flex-shrink:0; }
         .details-customer-info { flex:1; min-width:150px; }
-        .details-customer-info h4 { font-size:16px; font-weight:700; color:#1e293b; margin-bottom:6px; }
-        .details-customer-meta { display:flex; flex-direction:column; gap:3px; font-size:12px; color:#64748b; }
+        .details-customer-info h4 { font-size:16px; font-weight:700; color:#161c43; margin-bottom:6px; }
+        .details-customer-meta { display:flex; flex-direction:column; gap:3px; font-size:12px; color:#666a89; }
         .details-status-badge { flex-shrink:0; }
 
         .details-meta-row { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
-        .details-meta-item { flex:1; min-width:110px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 14px; display:flex; flex-direction:column; gap:4px; }
-        .details-meta-label { font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.5px; }
-        .details-meta-value { font-size:13px; font-weight:600; color:#1e293b; word-break:break-word; }
-        .courier-highlight { color:#7c3aed; }
+        .details-meta-item { flex:1; min-width:110px; background:#f1f1fb; border:1px solid #ddddf0; border-radius:10px; padding:10px 14px; display:flex; flex-direction:column; gap:4px; }
+        .details-meta-label { font-size:11px; font-weight:700; color:#9294ba; text-transform:uppercase; letter-spacing:.5px; }
+        .details-meta-value { font-size:13px; font-weight:600; color:#161c43; word-break:break-word; }
+        .courier-highlight { color:#4318d1; }
 
-        .details-section-label { font-size:12px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px; }
-        .details-items-list { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; margin-bottom:4px; }
-        .details-items-header { display:grid; grid-template-columns:1fr 40px 70px 70px; gap:6px; padding:10px 12px; background:#f1f5f9; border-bottom:1px solid #e2e8f0; font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.3px; }
+        .details-section-label { font-size:12px; font-weight:700; color:#9294ba; text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px; }
+        .details-items-list { background:#f1f1fb; border:1px solid #ddddf0; border-radius:12px; overflow:hidden; margin-bottom:4px; }
+        .details-items-header { display:grid; grid-template-columns:1fr 40px 70px 70px; gap:6px; padding:10px 12px; background:#edeef8; border-bottom:1px solid #ddddf0; font-size:10px; font-weight:700; color:#666a89; text-transform:uppercase; letter-spacing:.3px; }
         .details-items-header span:not(:first-child) { text-align:right; }
-        .details-item-row { display:grid; grid-template-columns:1fr 40px 70px 70px; gap:6px; padding:11px 12px; border-bottom:1px solid #e2e8f0; align-items:center; transition:background .15s; }
+        .details-item-row { display:grid; grid-template-columns:1fr 40px 70px 70px; gap:6px; padding:11px 12px; border-bottom:1px solid #ddddf0; align-items:center; transition:background .15s; }
         .details-item-row:last-of-type { border-bottom:none; }
-        .details-item-row:hover { background:#f0f9ff; }
-        .details-item-name { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:#1e293b; min-width:0; }
+        .details-item-row:hover { background:#f0f0f8; }
+        .details-item-name { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:#161c43; min-width:0; }
         .details-item-name span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-        .details-item-dot { width:8px; height:8px; border-radius:50%; background:#3b82f6; flex-shrink:0; }
-        .details-item-qty  { font-size:12px; color:#64748b; text-align:right; }
-        .details-item-price { font-size:12px; color:#64748b; text-align:right; }
+        .details-item-dot { width:8px; height:8px; border-radius:50%; background:#4318d1; flex-shrink:0; }
+        .details-item-qty  { font-size:12px; color:#666a89; text-align:right; }
+        .details-item-price { font-size:12px; color:#666a89; text-align:right; }
         .details-item-subtotal { font-size:13px; font-weight:700; color:#059669; text-align:right; }
-        .details-items-total { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:white; border-top:2px solid #e2e8f0; font-size:14px; font-weight:700; color:#1e293b; }
-        .details-total-amount { font-size:18px; font-weight:800; color:#1e293b; }
+        .details-items-total { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; background:white; border-top:2px solid #ddddf0; font-size:14px; font-weight:700; color:#161c43; }
+        .details-total-amount { font-size:18px; font-weight:800; color:#161c43; }
 
-        .details-modal-footer { display:flex; gap:8px; padding:14px 24px; border-top:1px solid #e2e8f0; background:#f8fafc; flex-wrap:wrap; }
+        .details-modal-footer { display:flex; gap:8px; padding:14px 24px; border-top:1px solid #ddddf0; background:#f1f1fb; flex-wrap:wrap; }
         .details-modal-footer .assign-courier-btn,
         .details-modal-footer .mark-delivered-btn,
         .details-modal-footer .update-status-button { flex:1; min-width:120px; justify-content:center; }
         .details-modal-footer .modal-cancel-btn { flex:0 0 auto; min-width:80px; }
 
-        .welcome-badge { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.1); padding:8px 16px; border-radius:30px; flex-wrap:wrap; }
-        .welcome-text { color:#94a3b8; font-size:14px; }
-        .admin-name { color:white; font-weight:600; font-size:14px; word-break:break-word; }
-        /* ── Logout button (Uiverse.io by mrhyddenn, adapted) ── */
-        .logout-button {
-          position: relative;
-          display: flex; align-items: center; justify-content: center; gap: 8px;
-          margin: 0; padding: 10px 20px;
-          outline: none; text-decoration: none;
-          cursor: pointer; border: 1px solid rgba(239,68,68,.35);
-          text-transform: uppercase; letter-spacing: .02em;
-          background-color: rgba(239,68,68,.15);
-          border-radius: 12px;
-          color: #fca5a5;
-          font-weight: 600; font-size: 14px; font-family: inherit;
-          z-index: 0; overflow: hidden; flex-shrink: 0;
-          transition: background-color .3s cubic-bezier(.02,.01,.47,1), color .3s cubic-bezier(.02,.01,.47,1), border-color .3s cubic-bezier(.02,.01,.47,1);
-        }
-        .logout-button:hover { background-color:#ef4444; border-color:#ef4444; color:white; animation: logoutShake .5s ease-in-out both; }
-        @keyframes logoutShake {
-          0%   { transform: rotate(0deg); }
-          25%  { transform: rotate(4deg); }
-          50%  { transform: rotate(-4deg); }
-          75%  { transform: rotate(1deg); }
-          100% { transform: rotate(0deg); }
-        }
-        .logout-button:hover .logout-text { animation: logoutStorm .7s ease-in-out both; animation-delay: .06s; }
-        @keyframes logoutStorm {
-          0%   { transform: translate3d(0,0,0); }
-          25%  { transform: translate3d(3px,0,0); }
-          50%  { transform: translate3d(-3px,0,0); }
-          75%  { transform: translate3d(2px,0,0); }
-          100% { transform: translate3d(0,0,0); }
-        }
-        .logout-button::before,
-        .logout-button::after {
-          content: ''; position: absolute; right: 0; bottom: 0;
-          width: 70px; height: 70px; border-radius: 50%;
-          background: #fff; opacity: 0; z-index: -1;
-          transition: transform .15s cubic-bezier(.02,.01,.47,1), opacity .15s cubic-bezier(.02,.01,.47,1);
-          transform: translate(100%,-25%) translate3d(0,0,0);
-        }
-        .logout-button:hover::before,
-        .logout-button:hover::after {
-          opacity: .18;
-          transition: transform .2s cubic-bezier(.02,.01,.47,1), opacity .2s cubic-bezier(.02,.01,.47,1);
-        }
-        .logout-button:hover::before { transform: translate3d(50%,0,0) scale(.9); }
-        .logout-button:hover::after  { transform: translate(50%,0) scale(1.1); }
-        .logout-icon { position: relative; }
-        .logout-text { position: relative; display: inline-block; }
-        @media (prefers-reduced-motion: reduce) {
-          .logout-button:hover,
-          .logout-button:hover .logout-text { animation: none; }
-        }
-        .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
-        .stat-card { display:flex; align-items:center; gap:16px; background:rgba(255,255,255,.1); padding:20px; border-radius:16px; transition:transform .2s; min-width:0; }
-        .stat-card:hover { transform:translateY(-2px); background:rgba(255,255,255,.15); }
-        .stat-icon { font-size:32px; flex-shrink:0; }
-        .stat-content { display:flex; flex-direction:column; min-width:0; }
-        .stat-label { color:#94a3b8; font-size:13px; font-weight:500; text-transform:uppercase; letter-spacing:.5px; }
-        .stat-value { color:white; font-size:32px; font-weight:700; }
         .notification { display:flex; align-items:center; gap:12px; padding:16px 20px; border-radius:12px; margin-bottom:20px; animation:slideIn .3s ease; }
         @keyframes slideIn { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
         .notification.error   { background:#fef2f2; border:1px solid #fecaca; color:#dc2626; }
         .notification.success { background:#f0fdf4; border:1px solid #bbf7d0; color:#16a34a; }
-        .tab-navigation { display:flex; gap:10px; margin-bottom:24px; background:white; padding:6px; border-radius:16px; box-shadow:0 2px 10px rgba(0,0,0,.05); position:sticky; top:8px; z-index:10; }
-        .tab-button { flex:1; display:flex; align-items:center; justify-content:center; gap:8px; padding:14px; border:none; border-radius:12px; font-weight:600; font-size:15px; color:#64748b; background:transparent; cursor:pointer; transition:all .2s; position:relative; min-width:0; }
-        .tab-button:hover { background:#f1f5f9; color:#1e293b; }
-        .tab-button.active { background:#3b82f6; color:white; box-shadow:0 4px 10px rgba(59,130,246,.2); }
         .tab-badge { background:#ef4444; color:white; font-size:11px; font-weight:700; padding:2px 7px; border-radius:20px; margin-left:2px; }
-        .section-header { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:700; color:#1e293b; margin-bottom:20px; flex-wrap:wrap; }
+        .section-header { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:700; color:#161c43; margin-bottom:20px; flex-wrap:wrap; }
         .header-icon { font-size:24px; }
-        .form-section,.list-section { background:white; border-radius:20px; padding:24px; margin-bottom:32px; box-shadow:0 4px 20px rgba(0,0,0,.05); border:1px solid #e2e8f0; }
+        .form-section,.list-section { background:white; border-radius:20px; padding:24px; margin-bottom:32px; box-shadow:0 4px 20px rgba(0,0,0,.05); border:1px solid #ddddf0; }
         .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; margin-bottom:24px; }
         .form-field { display:flex; flex-direction:column; gap:8px; min-width:0; }
         .form-field.full-width { grid-column:1/-1; }
-        .form-field label { font-weight:600; color:#475569; font-size:14px; }
+        .form-field label { font-weight:600; color:#4b4e65; font-size:14px; }
         .required { color:#ef4444; margin-left:4px; }
-        .form-field input,.form-field textarea,.category-select { padding:12px 16px; border:2px solid #e2e8f0; border-radius:12px; font-size:16px; transition:all .2s; background:#f8fafc; width:100%; }
-        .form-field input:focus,.form-field textarea:focus,.category-select:focus { outline:none; border-color:#3b82f6; background:white; box-shadow:0 0 0 3px rgba(59,130,246,.1); }
-        .category-select { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; background-color:#f8fafc; }
+        .form-field input,.form-field textarea,.category-select { padding:12px 16px; border:2px solid #ddddf0; border-radius:12px; font-size:16px; transition:all .2s; background:#f1f1fb; width:100%; }
+        .form-field input:focus,.form-field textarea:focus,.category-select:focus { outline:none; border-color:#6d3df0; background:white; box-shadow:0 0 0 3px rgba(67,24,209,.1); }
+        .category-select { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; background-color:#f1f1fb; }
         .file-upload { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
         .file-upload input[type="file"] { display:none; }
-        .file-button { background:#3b82f6; color:white; padding:10px 16px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; }
+        .file-button { background:#4318d1; color:#ffffff; padding:10px 16px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; }
         .file-button.small { padding:8px 12px; font-size:12px; }
-        .file-button:hover { background:#2563eb; }
-        .file-name { color:#64748b; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
-        .submit-button { display:flex; align-items:center; justify-content:center; gap:8px; background:linear-gradient(135deg,#3b82f6,#2563eb); color:white; border:none; padding:14px 24px; border-radius:12px; font-weight:600; font-size:15px; cursor:pointer; transition:all .2s; width:100%; }
-        .submit-button:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 20px rgba(59,130,246,.3); }
+        .file-button:hover { background:#4318d1; }
+        .file-name { color:#666a89; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+        .submit-button { display:flex; align-items:center; justify-content:center; gap:8px; background:linear-gradient(135deg,#4318d1,#4318d1); color:#ffffff; border:none; padding:14px 24px; border-radius:12px; font-weight:600; font-size:15px; cursor:pointer; transition:all .2s; width:100%; }
+        .submit-button:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 20px rgba(67,24,209,.3); }
         .submit-button:disabled { opacity:.7; cursor:not-allowed; }
-        .submit-button-loading { background:linear-gradient(135deg,#94a3b8,#64748b) !important; }
-        .loading-state { text-align:center; padding:60px 20px; color:#64748b; }
-        .spinner { width:40px; height:40px; border:3px solid #e2e8f0; border-top-color:#3b82f6; border-radius:50%; margin:0 auto 16px; animation:spin 1s linear infinite; }
+        .submit-button-loading { background:linear-gradient(135deg,#9294ba,#666a89) !important; }
+        .loading-state { text-align:center; padding:60px 20px; color:#666a89; }
+        .spinner { width:40px; height:40px; border:3px solid #ddddf0; border-top-color:#6d3df0; border-radius:50%; margin:0 auto 16px; animation:spin 1s linear infinite; }
         @keyframes spin { to{transform:rotate(360deg)} }
-        .empty-state { text-align:center; padding:60px 20px; background:#f8fafc; border-radius:16px; border:2px dashed #e2e8f0; }
+        .empty-state { text-align:center; padding:60px 20px; background:#f1f1fb; border-radius:16px; border:2px dashed #ddddf0; }
         .empty-icon { font-size:48px; display:block; margin-bottom:16px; }
-        .empty-state h3 { color:#1e293b; margin-bottom:8px; }
-        .empty-state p { color:#64748b; }
+        .empty-state h3 { color:#161c43; margin-bottom:8px; }
+        .empty-state p { color:#666a89; }
         .product-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(350px,1fr)); gap:20px; }
-        .product-card { background:#f8fafc; border-radius:16px; padding:20px; border:1px solid #e2e8f0; transition:all .2s; min-width:0; }
-        .product-card:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.05); border-color:#cbd5e1; }
-        .product-image-container { width:100%; height:160px; background:white; border-radius:12px; overflow:hidden; margin-bottom:16px; display:flex; align-items:center; justify-content:center; border:1px solid #e2e8f0; }
-        .product-image-container img { width:100%; height:100%; object-fit:cover; }
-        .no-image { font-size:48px; opacity:.3; }
-        .product-details { margin-bottom:16px; }
-        .product-title { font-size:18px; font-weight:700; color:#1e293b; margin-bottom:8px; word-break:break-word; }
-        .product-meta { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
-        .product-price { font-size:18px; font-weight:700; color:#059669; }
-        .stock-badge { padding:4px 10px; border-radius:30px; font-size:12px; font-weight:600; }
-        .stock-badge.high   { background:#dcfce7; color:#166534; }
-        .stock-badge.medium { background:#fef3c7; color:#92400e; }
-        .stock-badge.low    { background:#fee2e2; color:#991b1b; }
-        .category-badge { background:#eff6ff; color:#1d4ed8; padding:4px 10px; border-radius:30px; font-size:12px; font-weight:600; border:1px solid #bfdbfe; }
-        .product-description { color:#64748b; font-size:13px; line-height:1.5; }
-        .product-actions { display:flex; gap:10px; }
+        .product-card { background:#f1f1fb; border-radius:16px; padding:20px; border:1px solid #ddddf0; transition:all .2s; min-width:0; }
+        .product-actions { display:flex; gap:10px; width:100%; }
         .action-button { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:10px; border:none; border-radius:10px; font-weight:600; font-size:13px; cursor:pointer; transition:all .2s; }
-        .action-button.edit   { background:#dbeafe; color:#1d4ed8; }
-        .action-button.edit:hover   { background:#bfdbfe; transform:translateY(-1px); }
+        .action-button.edit   { background:#e4e5f4; color:#4318d1; }
+        .action-button.edit:hover   { background:#d5d6ed; transform:translateY(-1px); }
         .action-button.delete { background:#fee2e2; color:#dc2626; }
         .action-button.delete:hover { background:#fecaca; transform:translateY(-1px); }
 
         /* ── Edit product form (improved) ── */
-        .edit-form { background:white; border-radius:14px; padding:18px; border:1px solid #e2e8f0; }
-        .edit-form h3 { margin-bottom:16px; color:#1e293b; font-size:16px; display:flex; align-items:center; gap:8px; }
+        .edit-form { background:white; border-radius:14px; padding:18px; border:1px solid #ddddf0; }
+        .edit-form h3 { margin-bottom:16px; color:#161c43; font-size:16px; display:flex; align-items:center; gap:8px; }
         .edit-form h3::before { content:"✏️"; font-size:15px; }
         .edit-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px; }
         .edit-field { display:flex; flex-direction:column; gap:6px; min-width:0; }
         .edit-field.full-width { grid-column:1/-1; }
-        .edit-field-label { font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.3px; }
-        .edit-grid input,.edit-grid select,.edit-grid textarea { padding:11px 12px; border:2px solid #e2e8f0; border-radius:10px; font-size:15px; width:100%; background:#f8fafc; transition:all .2s; }
-        .edit-grid input:focus,.edit-grid select:focus,.edit-grid textarea:focus { outline:none; border-color:#3b82f6; background:white; box-shadow:0 0 0 3px rgba(59,130,246,.1); }
+        .edit-field-label { font-size:12px; font-weight:700; color:#666a89; text-transform:uppercase; letter-spacing:.3px; }
+        .edit-grid input,.edit-grid select,.edit-grid textarea { padding:11px 12px; border:2px solid #ddddf0; border-radius:10px; font-size:15px; width:100%; background:#f1f1fb; transition:all .2s; }
+        .edit-grid input:focus,.edit-grid select:focus,.edit-grid textarea:focus { outline:none; border-color:#6d3df0; background:white; box-shadow:0 0 0 3px rgba(67,24,209,.1); }
         .edit-grid textarea { resize:vertical; }
         .edit-actions { display:flex; gap:10px; }
         .save-button,.cancel-button { flex:1; padding:12px; border:none; border-radius:10px; font-weight:600; font-size:14px; cursor:pointer; transition:all .2s; }
         .save-button   { background:#10b981; color:white; }
         .save-button:hover   { background:#059669; transform:translateY(-1px); }
-        .cancel-button { background:#f1f5f9; color:#64748b; }
-        .cancel-button:hover { background:#e2e8f0; transform:translateY(-1px); }
+        .cancel-button { background:#edeef8; color:#666a89; }
+        .cancel-button:hover { background:#ddddf0; transform:translateY(-1px); }
         .orders-list { display:flex; flex-direction:column; gap:16px; }
 
-        .order-card { background:#f8fafc; border-radius:16px; padding:20px; border:1px solid #e2e8f0; transition:all .3s ease; min-width:0; }
-        .order-card-needs-courier { border-color:#fbbf24 !important; background:#fffbeb !important; }
-        .order-card-assigned      { border-color:#a78bfa !important; background:linear-gradient(160deg,#faf5ff 0%,#f5f3ff 100%) !important; }
+        .order-card { background:#f1f1fb; border-radius:16px; padding:20px; border:1px solid #ddddf0; transition:all .3s ease; min-width:0; }
+        .order-card-needs-courier { border-color:#6d3df0 !important; background:#f6f3ff !important; }
+        .order-card-assigned      { border-color:#b5b6d0 !important; background:linear-gradient(160deg,#f1f1fb 0%,#efeffb 100%) !important; }
         .order-card-delivered     { border-color:#86efac !important; background:linear-gradient(160deg,#f0fdf4 0%,#ecfdf5 100%) !important; opacity:.92; }
 
-        .order-header { display:flex; justify-content:space-between; align-items:flex-start; padding-bottom:16px; border-bottom:2px solid #e2e8f0; margin-bottom:16px; gap:10px; flex-wrap:wrap; }
+        .order-header { display:flex; justify-content:space-between; align-items:flex-start; padding-bottom:16px; border-bottom:2px solid #ddddf0; margin-bottom:16px; gap:10px; flex-wrap:wrap; }
         .customer-info { min-width:0; flex:1; }
-        .customer-info h3 { font-size:16px; font-weight:700; color:#1e293b; margin-bottom:8px; word-break:break-word; }
-        .customer-details { display:flex; flex-wrap:wrap; gap:10px 16px; font-size:13px; color:#64748b; }
-        .assigned-courier-badge { background:#ede9fe; color:#6d28d9; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; border:1px solid #c4b5fd; }
+        .customer-info h3 { font-size:16px; font-weight:700; color:#161c43; margin-bottom:8px; word-break:break-word; }
+        .customer-details { display:flex; flex-wrap:wrap; gap:10px 16px; font-size:13px; color:#666a89; }
+        .assigned-courier-badge { background:#ebecf7; color:#4318d1; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:600; border:1px solid #cecedf; }
         .order-status-badge .status { display:inline-block; padding:6px 14px; border-radius:30px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
         .status { display:inline-block; padding:6px 14px; border-radius:30px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
         .status.delivered { background:#dcfce7; color:#166534; }
-        .status.paid      { background:#fef3c7; color:#92400e; }
-        .status.pending   { background:#fee2e2; color:#991b1b; }
-        .status.assigned  { background:#ede9fe; color:#5b21b6; }
+        .status.paid { background:#dfdff1; color:#2a315e; }
+        .status.pending { background:#efeaff; color:#2e0f9e; }
+        .status.assigned { background:#cdcedf; color:#141a3d; }
 
         .order-status-bar { display:flex; align-items:center; gap:10px; border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:13px; font-weight:600; flex-wrap:wrap; }
-        .order-status-bar-assigned  { background:#ede9fe; border:1px solid #c4b5fd; color:#5b21b6; }
+        .order-status-bar-assigned  { background:#ebecf7; border:1px solid #cecedf; color:#4318d1; }
         .order-status-bar-delivered { background:#dcfce7; border:1px solid #86efac; color:#166534; justify-content:center; }
-        .osb-pulse-dot { width:9px; height:9px; border-radius:50%; background:#7c3aed; flex-shrink:0; animation:osbPulse 1.8s ease infinite; }
-        @keyframes osbPulse { 0%{box-shadow:0 0 0 0 rgba(124,58,237,.5)} 70%{box-shadow:0 0 0 7px rgba(124,58,237,0)} 100%{box-shadow:0 0 0 0 rgba(124,58,237,0)} }
-        .osb-courier-name { margin-left:auto; background:white; padding:3px 10px; border-radius:20px; font-size:12px; border:1px solid #c4b5fd; white-space:nowrap; }
+        .osb-pulse-dot { width:9px; height:9px; border-radius:50%; background:#4318d1; flex-shrink:0; animation:osbPulse 1.8s ease infinite; }
+        @keyframes osbPulse { 0%{box-shadow:0 0 0 0 rgba(67,24,209,.5)} 70%{box-shadow:0 0 0 7px rgba(67,24,209,0)} 100%{box-shadow:0 0 0 0 rgba(67,24,209,0)} }
+        .osb-courier-name { margin-left:auto; background:white; padding:3px 10px; border-radius:20px; font-size:12px; border:1px solid #cecedf; white-space:nowrap; }
 
         .order-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
         .order-total { display:flex; align-items:baseline; gap:10px; }
-        .order-total span   { color:#64748b; font-size:14px; }
-        .order-total strong { font-size:20px; font-weight:800; color:#1e293b; }
+        .order-total span   { color:#666a89; font-size:14px; }
+        .order-total strong { font-size:20px; font-weight:800; color:#161c43; }
         .order-actions-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-        .update-status-button { background:linear-gradient(135deg,#8b5cf6,#7c3aed); color:white; border:none; padding:10px 20px; border-radius:10px; font-weight:600; font-size:13px; cursor:pointer; transition:all .2s; }
-        .update-status-button:hover { transform:translateY(-1px); box-shadow:0 5px 15px rgba(139,92,246,.3); }
-        .assign-courier-btn { background:linear-gradient(135deg,#7c3aed,#6d28d9); color:white; border:none; padding:10px 18px; border-radius:10px; font-weight:600; font-size:13px; cursor:pointer; transition:all .2s; }
-        .assign-courier-btn:hover { transform:translateY(-1px); box-shadow:0 5px 15px rgba(109,40,217,.3); }
-        .assign-courier-btn-urgent { background:linear-gradient(135deg,#f59e0b,#d97706) !important; animation:urgentPulse 2s infinite; }
-        @keyframes urgentPulse { 0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.4)} 50%{box-shadow:0 0 0 6px rgba(245,158,11,0)} }
-        .unassigned-banner { display:flex; align-items:center; gap:10px; background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:12px 16px; margin-bottom:20px; font-size:14px; color:#92400e; font-weight:600; flex-wrap:wrap; }
-        .courier-form-hint { color:#64748b; font-size:13px; margin-bottom:20px; background:#f8fafc; padding:12px 16px; border-radius:10px; border-left:4px solid #3b82f6; line-height:1.5; }
+        .update-status-button { background:linear-gradient(135deg,#6d3df0,#4318d1); color:#ffffff; border:none; padding:10px 20px; border-radius:10px; font-weight:600; font-size:13px; cursor:pointer; transition:all .2s; }
+        .update-status-button:hover { transform:translateY(-1px); box-shadow:0 5px 15px rgba(109,61,240,.3); }
+        .assign-courier-btn { background:linear-gradient(135deg,#4318d1,#4318d1); color:#ffffff; border:none; padding:10px 18px; border-radius:10px; font-weight:600; font-size:13px; cursor:pointer; transition:all .2s; }
+        .assign-courier-btn:hover { transform:translateY(-1px); box-shadow:0 5px 15px rgba(67,24,209,.3); }
+        .assign-courier-btn-urgent { background:linear-gradient(135deg,#4318d1,#2e0f9e) !important; animation:urgentPulse 2s infinite; }
+        @keyframes urgentPulse { 0%,100%{box-shadow:0 0 0 0 rgba(67,24,209,.4)} 50%{box-shadow:0 0 0 6px rgba(67,24,209,0)} }
+        .unassigned-banner { display:flex; align-items:center; gap:10px; background:#f6f3ff; border:1px solid #d9ccff; border-radius:12px; padding:12px 16px; margin-bottom:20px; font-size:14px; color:#2e0f9e; font-weight:600; flex-wrap:wrap; }
+        .courier-form-hint { color:#666a89; font-size:13px; margin-bottom:20px; background:#f1f1fb; padding:12px 16px; border-radius:10px; border-left:4px solid #6d3df0; line-height:1.5; }
         .courier-form-error { background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:12px 16px; border-radius:10px; font-size:13px; font-weight:600; margin-bottom:16px; }
         .courier-form-ok    { background:#f0fdf4; border:1px solid #bbf7d0; color:#16a34a; padding:12px 16px; border-radius:10px; font-size:13px; font-weight:600; margin-bottom:16px; }
         .btn-spinner-dark { width:18px; height:18px; border:2px solid rgba(255,255,255,.3); border-top-color:white; border-radius:50%; animation:spin 1s linear infinite; display:inline-block; }
         .couriers-list-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; gap:10px; flex-wrap:wrap; }
-        .cd-refresh-small { background:white; border:1px solid #e2e8f0; color:#3b82f6; padding:7px 14px; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; }
-        .cd-refresh-small:hover { background:#eff6ff; border-color:#3b82f6; }
+        .cd-refresh-small { background:white; border:1px solid #ddddf0; color:#4318d1; padding:7px 14px; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; }
+        .cd-refresh-small:hover { background:#eeeff8; border-color:#6d3df0; }
         .couriers-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:16px; }
-        .courier-card { background:#f8fafc; border-radius:16px; padding:20px; border:1px solid #e2e8f0; display:flex; align-items:center; gap:16px; transition:all .2s; flex-wrap:wrap; }
-        .courier-card:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.06); border-color:#cbd5e1; }
-        .cc-avatar { width:52px; height:52px; border-radius:16px; flex-shrink:0; background:linear-gradient(135deg,#7c3aed,#6d28d9); display:flex; align-items:center; justify-content:center; color:white; font-size:20px; font-weight:700; }
+        .courier-card { background:#f1f1fb; border-radius:16px; padding:20px; border:1px solid #ddddf0; display:flex; align-items:center; gap:16px; transition:all .2s; flex-wrap:wrap; }
+        .courier-card:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,.06); border-color:#cdcedf; }
+        .cc-avatar { width:52px; height:52px; border-radius:16px; flex-shrink:0; background:linear-gradient(135deg,#4318d1,#4318d1); display:flex; align-items:center; justify-content:center; color:#ffffff; font-size:20px; font-weight:700; }
         .cc-info { flex:1; min-width:150px; }
-        .cc-name { font-size:15px; font-weight:700; color:#1e293b; margin-bottom:6px; word-break:break-word; }
-        .cc-meta { display:flex; flex-direction:column; gap:3px; font-size:12px; color:#64748b; margin-bottom:12px; }
+        .cc-name { font-size:15px; font-weight:700; color:#161c43; margin-bottom:6px; word-break:break-word; }
+        .cc-meta { display:flex; flex-direction:column; gap:3px; font-size:12px; color:#666a89; margin-bottom:12px; }
         .cc-meta span { word-break:break-word; }
         .cc-stats { display:flex; align-items:center; gap:8px; }
         .cc-stat { display:flex; flex-direction:column; align-items:center; min-width:48px; }
         .cc-stat-num { font-size:18px; font-weight:800; }
-        .cc-stat-label { font-size:10px; color:#94a3b8; font-weight:600; text-transform:uppercase; }
-        .cc-stat-divider { width:1px; height:28px; background:#e2e8f0; }
-        .cc-active { color:#7c3aed; }
+        .cc-stat-label { font-size:10px; color:#9294ba; font-weight:600; text-transform:uppercase; }
+        .cc-stat-divider { width:1px; height:28px; background:#ddddf0; }
+        .cc-active { color:#4318d1; }
         .cc-done   { color:#059669; }
-        .cc-total  { color:#3b82f6; }
+        .cc-total  { color:#4318d1; }
         .cc-actions { display:flex; flex-direction:column; }
         .needs-count { background:#ef4444; color:white; font-size:12px; font-weight:700; padding:2px 8px; border-radius:20px; margin-left:8px; }
         .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.55); backdrop-filter:blur(4px); z-index:1000; display:flex; align-items:center; justify-content:center; padding:16px; animation:fadeIn .2s ease; }
         @keyframes fadeIn { from{opacity:0} to{opacity:1} }
         .modal-box { background:white; border-radius:20px; width:100%; max-width:480px; max-height:90vh; max-height:90dvh; box-shadow:0 25px 60px rgba(0,0,0,.25); animation:slideUp .25s ease; overflow:hidden; display:flex; flex-direction:column; }
         @keyframes slideUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
-        .modal-header { display:flex; justify-content:space-between; align-items:center; padding:18px 20px; background:linear-gradient(135deg,#1e293b,#0f172a); flex-shrink:0; }
+        .modal-header { display:flex; justify-content:space-between; align-items:center; padding:18px 20px; background:linear-gradient(135deg,#161c43,#0e122b); flex-shrink:0; }
         .modal-title-row { display:flex; align-items:center; gap:10px; }
         .modal-icon { font-size:22px; }
         .modal-header h3 { color:white; font-size:18px; font-weight:700; }
         .modal-close { background:rgba(255,255,255,.1); border:none; color:white; width:32px; height:32px; border-radius:8px; font-size:16px; cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
         .modal-close:hover { background:rgba(255,255,255,.2); }
         .modal-body { padding:20px; overflow-y:auto; -webkit-overflow-scrolling:touch; }
-        .modal-order-info { background:#f8fafc; border-radius:12px; padding:14px; margin-bottom:18px; border:1px solid #e2e8f0; }
+        .modal-order-info { background:#f1f1fb; border-radius:12px; padding:14px; margin-bottom:18px; border:1px solid #ddddf0; }
         .modal-order-customer { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-        .modal-order-avatar { width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,#3b82f6,#2563eb); display:flex; align-items:center; justify-content:center; color:white; font-size:16px; font-weight:700; flex-shrink:0; }
+        .modal-order-avatar { width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg,#4318d1,#4318d1); display:flex; align-items:center; justify-content:center; color:#ffffff; font-size:16px; font-weight:700; flex-shrink:0; }
         .modal-order-customer > div { display:flex; flex-direction:column; gap:3px; min-width:0; }
-        .modal-order-customer strong { font-size:15px; color:#1e293b; }
-        .modal-order-customer span  { font-size:12px; color:#64748b; word-break:break-word; }
-        .modal-section-label { font-size:12px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px; }
-        .modal-no-couriers { text-align:center; padding:24px; background:#f8fafc; border-radius:12px; color:#64748b; font-size:14px; }
+        .modal-order-customer strong { font-size:15px; color:#161c43; }
+        .modal-order-customer span  { font-size:12px; color:#666a89; word-break:break-word; }
+        .modal-section-label { font-size:12px; font-weight:700; color:#9294ba; text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px; }
+        .modal-no-couriers { text-align:center; padding:24px; background:#f1f1fb; border-radius:12px; color:#666a89; font-size:14px; }
         .modal-no-couriers span { font-size:2rem; display:block; margin-bottom:8px; }
         .courier-options { display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto; padding-right:4px; -webkit-overflow-scrolling:touch; }
         .courier-options::-webkit-scrollbar { width:4px; }
-        .courier-options::-webkit-scrollbar-track { background:#f1f5f9; border-radius:4px; }
-        .courier-options::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:4px; }
-        .courier-option { display:flex; align-items:center; gap:12px; padding:12px 14px; border:2px solid #e2e8f0; border-radius:12px; cursor:pointer; transition:all .2s; position:relative; flex-wrap:wrap; }
+        .courier-options::-webkit-scrollbar-track { background:#edeef8; border-radius:4px; }
+        .courier-options::-webkit-scrollbar-thumb { background:#cdcedf; border-radius:4px; }
+        .courier-option { display:flex; align-items:center; gap:12px; padding:12px 14px; border:2px solid #ddddf0; border-radius:12px; cursor:pointer; transition:all .2s; position:relative; flex-wrap:wrap; }
         .courier-option input { display:none; }
-        .courier-option:hover  { border-color:#a78bfa; background:#faf5ff; }
-        .courier-option.selected { border-color:#7c3aed; background:#faf5ff; }
-        .co-avatar { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,#7c3aed,#6d28d9); display:flex; align-items:center; justify-content:center; color:white; font-size:15px; font-weight:700; flex-shrink:0; }
+        .courier-option:hover  { border-color:#b5b6d0; background:#f1f1fb; }
+        .courier-option.selected { border-color:#6d3df0; background:#f1f1fb; }
+        .co-avatar { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,#4318d1,#4318d1); display:flex; align-items:center; justify-content:center; color:#ffffff; font-size:15px; font-weight:700; flex-shrink:0; }
         .co-info { flex:1; display:flex; flex-direction:column; gap:2px; min-width:100px; }
-        .co-info strong { font-size:14px; color:#1e293b; word-break:break-word; }
-        .co-info span   { font-size:12px; color:#64748b; word-break:break-word; }
+        .co-info strong { font-size:14px; color:#161c43; word-break:break-word; }
+        .co-info span   { font-size:12px; color:#666a89; word-break:break-word; }
         .co-stats { display:flex; flex-direction:column; gap:2px; align-items:flex-end; }
         .co-stat { font-size:11px; font-weight:600; padding:2px 8px; border-radius:20px; white-space:nowrap; }
-        .co-stat.active { background:#ede9fe; color:#6d28d9; }
+        .co-stat.active { background:#ebecf7; color:#4318d1; }
         .co-stat.done   { background:#dcfce7; color:#166534; }
-        .co-check { background:#7c3aed; color:white; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
-        .modal-footer { display:flex; gap:10px; padding:16px 20px; border-top:1px solid #e2e8f0; background:#f8fafc; flex-shrink:0; }
-        .modal-cancel-btn { flex:1; padding:12px; border:2px solid #e2e8f0; border-radius:12px; background:white; color:#64748b; font-weight:600; font-size:14px; cursor:pointer; transition:all .2s; }
-        .modal-cancel-btn:hover { background:#f1f5f9; border-color:#cbd5e1; }
-        .modal-confirm-btn { flex:2; padding:12px; background:linear-gradient(135deg,#7c3aed,#6d28d9); color:white; border:none; border-radius:12px; font-weight:700; font-size:14px; cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:8px; }
-        .modal-confirm-btn:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 6px 16px rgba(109,40,217,.3); }
-        .modal-confirm-btn:disabled { background:#94a3b8; cursor:not-allowed; transform:none; }
+        .co-check { background:#4318d1; color:#ffffff; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+        .modal-footer { display:flex; gap:10px; padding:16px 20px; border-top:1px solid #ddddf0; background:#f1f1fb; flex-shrink:0; }
+        .modal-cancel-btn { flex:1; padding:12px; border:2px solid #ddddf0; border-radius:12px; background:white; color:#666a89; font-weight:600; font-size:14px; cursor:pointer; transition:all .2s; }
+        .modal-cancel-btn:hover { background:#edeef8; border-color:#cdcedf; }
+        .modal-confirm-btn { flex:2; padding:12px; background:linear-gradient(135deg,#4318d1,#4318d1); color:#ffffff; border:none; border-radius:12px; font-weight:700; font-size:14px; cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:8px; }
+        .modal-confirm-btn:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 6px 16px rgba(67,24,209,.3); }
+        .modal-confirm-btn:disabled { background:#9294ba; cursor:not-allowed; transform:none; }
         .btn-spinner { width:16px; height:16px; border:2px solid rgba(255,255,255,.3); border-top-color:white; border-radius:50%; animation:spin 1s linear infinite; }
-        .cashout-section { background:linear-gradient(135deg,#0f172a,#1e3a5f); border-radius:20px; padding:28px; margin-bottom:24px; box-shadow:0 10px 30px rgba(0,0,0,.15); }
+        .cashout-section { background:linear-gradient(135deg,#0e122b,#272d56); border-radius:20px; padding:28px; margin-bottom:24px; box-shadow:0 10px 30px rgba(0,0,0,.15); }
         .cashout-title { display:flex; align-items:center; gap:10px; font-size:22px; font-weight:700; color:white; margin-bottom:8px; }
-        .cashout-subtitle { color:#94a3b8; font-size:14px; margin-bottom:24px; }
+        .cashout-subtitle { color:#9294ba; font-size:14px; margin-bottom:24px; }
         .cashout-form { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:end; }
         .cashout-field { display:flex; flex-direction:column; gap:8px; min-width:0; }
-        .cashout-field label { font-weight:600; color:#e2e8f0; font-size:14px; }
+        .cashout-field label { font-weight:600; color:#ddddf0; font-size:14px; }
         .cashout-field input { padding:14px 16px; border:2px solid rgba(255,255,255,.15); border-radius:12px; font-size:16px; background:rgba(255,255,255,.08); color:white; transition:all .2s; outline:none; width:100%; }
-        .cashout-field input::placeholder { color:#64748b; }
-        .cashout-field input:focus { border-color:#f97316; background:rgba(255,255,255,.12); box-shadow:0 0 0 3px rgba(249,115,22,.2); }
+        .cashout-field input::placeholder { color:#666a89; }
+        .cashout-field input:focus { border-color:#6d3df0; background:rgba(255,255,255,.12); box-shadow:0 0 0 3px rgba(67,24,209,.2); }
         .cashout-field input:disabled { opacity:.5; cursor:not-allowed; }
-        .cashout-field small { color:#64748b; font-size:12px; }
+        .cashout-field small { color:#666a89; font-size:12px; }
         .cashout-error { grid-column:1/-1; background:rgba(239,68,68,.15); border:1px solid rgba(239,68,68,.3); color:#fca5a5; padding:12px 16px; border-radius:10px; font-size:13px; font-weight:600; }
-        .cashout-pending { grid-column:1/-1; display:flex; align-items:center; gap:14px; background:rgba(249,115,22,.15); border:1px solid rgba(249,115,22,.3); padding:14px 16px; border-radius:10px; color:#fed7aa; font-weight:600; font-size:14px; flex-wrap:wrap; }
-        .cashout-spinner { width:24px; height:24px; border:3px solid rgba(249,115,22,.3); border-top-color:#f97316; border-radius:50%; animation:spin 1s linear infinite; flex-shrink:0; }
-        .cashout-send-btn { grid-column:1/-1; background:linear-gradient(135deg,#f97316,#ea580c); color:white; border:none; padding:16px; border-radius:12px; font-weight:700; font-size:16px; cursor:pointer; transition:all .2s; }
-        .cashout-send-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 8px 20px rgba(249,115,22,.4); }
-        .cashout-send-btn:disabled { background:#475569; cursor:not-allowed; transform:none; }
+        .cashout-pending { grid-column:1/-1; display:flex; align-items:center; gap:14px; background:rgba(67,24,209,.15); border:1px solid rgba(67,24,209,.3); padding:14px 16px; border-radius:10px; color:#4318d1; font-weight:600; font-size:14px; flex-wrap:wrap; }
+        .cashout-spinner { width:24px; height:24px; border:3px solid rgba(67,24,209,.3); border-top-color:#6d3df0; border-radius:50%; animation:spin 1s linear infinite; flex-shrink:0; }
+        .cashout-send-btn { grid-column:1/-1; background:linear-gradient(135deg,#4318d1,#4318d1); color:#ffffff; border:none; padding:16px; border-radius:12px; font-weight:700; font-size:16px; cursor:pointer; transition:all .2s; }
+        .cashout-send-btn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 8px 20px rgba(67,24,209,.4); }
+        .cashout-send-btn:disabled { background:#4b4e65; cursor:not-allowed; transform:none; }
         .cashout-retry-btn { grid-column:1/-1; background:rgba(239,68,68,.2); border:1px solid rgba(239,68,68,.3); color:#fca5a5; padding:12px; border-radius:10px; font-weight:600; font-size:14px; cursor:pointer; transition:all .2s; }
         .cashout-retry-btn:hover { background:rgba(239,68,68,.3); }
         .cashout-success { text-align:center; padding:20px; }
         .cashout-success-icon { font-size:3rem; margin-bottom:12px; }
         .cashout-success h3 { color:white; font-size:1.3rem; font-weight:700; margin-bottom:8px; }
-        .cashout-success p { color:#94a3b8; font-size:14px; margin-bottom:4px; }
+        .cashout-success p { color:#9294ba; font-size:14px; margin-bottom:4px; }
         .cashout-success strong { color:white; }
         .cashout-ref { font-size:12px !important; opacity:.7; margin-top:4px !important; }
         .cashout-reset-btn { margin-top:16px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); color:white; padding:10px 24px; border-radius:10px; font-weight:600; cursor:pointer; transition:all .2s; }
         .cashout-reset-btn:hover { background:rgba(255,255,255,.2); }
-        .revenue-summary { background:linear-gradient(135deg,#0f172a,#1e293b); border-radius:20px; padding:24px; color:white; }
+        .revenue-summary { background:linear-gradient(135deg,#0e122b,#161c43); border-radius:20px; padding:24px; color:white; }
         .summary-header { display:flex; align-items:center; gap:10px; font-size:18px; margin-bottom:20px; }
         .summary-content { display:flex; flex-direction:column; gap:20px; }
         .total-revenue { display:flex; justify-content:space-between; align-items:center; padding:16px; background:rgba(255,255,255,.1); border-radius:16px; gap:10px; flex-wrap:wrap; }
@@ -1482,8 +1544,8 @@ export default function AdminDashboard({ onLogout }) {
         .revenue-item:hover { transform:translateY(-2px); background:rgba(255,255,255,.15); }
         .revenue-item span   { font-size:12px; opacity:.8; }
         .revenue-item strong { font-size:18px; font-weight:700; }
-        .revenue-item.pending  strong { color:#fbbf24; }
-        .revenue-item.paid     strong { color:#60a5fa; }
+        .revenue-item.pending  strong { color:#4318d1; }
+        .revenue-item.paid     strong { color:#4318d1; }
         .revenue-item.delivered strong { color:#34d399; }
         .orders-count { text-align:center; font-size:13px; opacity:.7; padding-top:12px; border-top:1px solid rgba(255,255,255,.1); }
 
@@ -1502,7 +1564,6 @@ export default function AdminDashboard({ onLogout }) {
             RESPONSIVE — TABLET
         ══════════════════════════════════════════════════════ */
         @media (max-width:900px) {
-          .stats-grid { grid-template-columns:1fr 1fr; gap:14px; }
           .product-grid { grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
           .couriers-grid { grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
           .cashout-form { grid-template-columns:1fr; gap:16px; }
@@ -1514,24 +1575,7 @@ export default function AdminDashboard({ onLogout }) {
         ══════════════════════════════════════════════════════ */
         @media (max-width:768px) {
           .dashboard-container { padding:12px; }
-          .dashboard-header { padding:16px; border-radius:16px; }
-          .header-content { flex-direction:column; gap:14px; align-items:stretch; margin-bottom:16px; }
-          .header-left { flex-direction:column; align-items:flex-start; gap:10px; }
-          .dashboard-title { font-size:21px; }
-          .title-icon { font-size:24px; }
-          .welcome-badge { padding:6px 12px; }
-          .welcome-text, .admin-name { font-size:12px; }
-          .logout-button { width:100%; justify-content:center; padding:12px; font-size:13px; }
-          .logout-button::before, .logout-button::after { width:56px; height:56px; }
-          .stats-grid { grid-template-columns:1fr 1fr; gap:10px; }
-          .stat-card { padding:14px; gap:10px; border-radius:12px; }
-          .stat-icon { font-size:24px; }
-          .stat-value { font-size:22px; }
-          .stat-label { font-size:11px; }
 
-          .tab-navigation { gap:6px; padding:5px; top:4px; }
-          .tab-button { padding:11px 6px; font-size:12px; gap:5px; flex-direction:column; }
-          .tab-button span:first-child { font-size:16px; }
           .tab-badge { position:absolute; top:2px; right:2px; margin-left:0; }
 
           .section-header { font-size:17px; }
@@ -1546,7 +1590,6 @@ export default function AdminDashboard({ onLogout }) {
 
           .product-grid { grid-template-columns:1fr; gap:14px; }
           .product-card { padding:14px; border-radius:14px; }
-          .product-image-container { height:180px; }
 
           /* ── Edit product form on mobile ── */
           .edit-form { padding:14px; }
@@ -1620,11 +1663,6 @@ export default function AdminDashboard({ onLogout }) {
             RESPONSIVE — SMALL PHONES
         ══════════════════════════════════════════════════════ */
         @media (max-width:420px) {
-          .stats-grid { grid-template-columns:1fr 1fr; gap:8px; }
-          .stat-card { padding:10px; flex-direction:column; align-items:flex-start; gap:6px; }
-          .stat-value { font-size:19px; }
-          .tab-button { font-size:11px; padding:9px 4px; }
-          .dashboard-title { font-size:18px; }
           .details-items-header, .details-item-row { grid-template-columns:1fr 28px 50px 50px; }
           .co-stats { align-items:flex-start; flex-direction:row; flex-wrap:wrap; }
         }
@@ -1635,15 +1673,6 @@ export default function AdminDashboard({ onLogout }) {
         ══════════════════════════════════════════════════════ */
         @media (max-width:340px) {
           .dashboard-container { padding:8px; }
-          .dashboard-header { padding:12px; border-radius:14px; }
-          .dashboard-title { font-size:16px; gap:8px; }
-          .title-icon { font-size:20px; }
-          .logout-button { padding:10px; font-size:12px; gap:6px; }
-          .logout-button::before, .logout-button::after { width:44px; height:44px; }
-          .stats-grid { grid-template-columns:1fr; gap:8px; }
-          .stat-card { flex-direction:row; align-items:center; padding:12px; }
-          .tab-navigation { flex-wrap:wrap; }
-          .tab-button { flex:1 1 30%; padding:8px 4px; font-size:10px; }
           .form-section,.list-section { padding:12px; }
           .file-name { max-width:100px; }
           .details-items-header, .details-item-row { grid-template-columns:1fr 22px 44px 44px; gap:2px; padding:8px 6px; }
@@ -1657,7 +1686,6 @@ export default function AdminDashboard({ onLogout }) {
             tablet is rotated sideways.
         ══════════════════════════════════════════════════════ */
         @media (max-height:480px) {
-          .tab-navigation { position:static; }
           .modal-overlay { align-items:center; padding:8px; }
           .modal-box, .details-modal-box { max-height:96vh; max-height:96dvh; }
           .modal-body, .details-modal-body { max-height:70vh; max-height:70dvh; padding:12px 16px; }
@@ -1672,6 +1700,136 @@ export default function AdminDashboard({ onLogout }) {
         ══════════════════════════════════════════════════════ */
         @media (min-width:1800px) {
           .dashboard-container { max-width:1600px; padding:32px; }
+        }
+
+        /* ══════════════════════════════════════════════════════
+            MODERN THEME — sidebar layout + overview
+        ══════════════════════════════════════════════════════ */
+        .admin-layout { display:flex; min-height:100vh; min-height:100dvh; background:#efeffb; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:#121737; }
+        .admin-layout button, .admin-layout input, .admin-layout select, .admin-layout textarea { font-family:inherit; }
+
+        .sidebar { width:232px; flex-shrink:0; position:sticky; top:0; height:100vh; height:100dvh; overflow-y:auto; display:flex; flex-direction:column; gap:22px; padding:20px 12px; background:linear-gradient(180deg,#21274a,#14193b); color:#d7d8ee; }
+        .brand { display:flex; align-items:center; gap:10px; padding:0 8px; }
+        .brand-logo { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; color:#ffffff; background:linear-gradient(135deg,#6d3df0,#4318d1); }
+        .brand strong { display:block; color:white; font-size:20px; }
+        .brand span { font-size:10px; opacity:.8; }
+        .side-nav { display:flex; flex-direction:column; gap:4px; }
+        .side-link { display:flex; align-items:center; gap:14px; width:100%; padding:13px 16px; border:none; border-radius:12px; background:transparent; color:#d7d8ee; font-size:14px; font-weight:500; text-align:left; cursor:pointer; transition:background .2s; }
+        .side-link:hover { background:rgba(255,255,255,.08); }
+        .side-link.active { background:linear-gradient(135deg,#4318d1,#4318d1); color:#ffffff; box-shadow:0 8px 18px rgba(67,24,209,.4); }
+        .side-link .tab-badge { margin-left:auto; }
+        .side-footer { margin-top:auto; border-top:1px solid rgba(255,255,255,.12); padding-top:14px; display:flex; flex-direction:column; gap:10px; }
+        .side-user { display:flex; align-items:center; gap:10px; padding:0 8px; }
+        .side-user-info { min-width:0; }
+        .side-user-info strong { display:block; color:white; font-size:14px; }
+        .side-user-info span { display:block; font-size:12px; overflow:hidden; text-overflow:ellipsis; }
+        .user-avatar { width:38px; height:38px; flex-shrink:0; border-radius:50%; display:grid; place-items:center; color:#ffffff; font-weight:700; background:linear-gradient(135deg,#6d3df0,#4318d1); }
+
+        .main-column { flex:1; min-width:0; }
+        .topbar { display:flex; align-items:center; gap:14px; padding:14px 24px; background:#f3f3fc; border-bottom:1px solid #e2e3f3; position:sticky; top:0; z-index:10; }
+        .topbar h1 { font-size:20px; font-weight:700; }
+        .topbar-user { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; }
+        .menu-button { display:none; background:none; border:none; cursor:pointer; color:#121737; }
+        .sidebar-backdrop { display:none; }
+        .dashboard-container { min-height:0; background:transparent; }
+
+        .notification { position:fixed; top:80px; right:20px; z-index:1100; max-width:min(380px,calc(100vw - 40px)); box-shadow:0 10px 30px rgba(36,36,38,.15); }
+
+        .greeting { margin-bottom:20px; }
+        .greeting h2 { font-size:28px; font-weight:800; }
+        .greeting p { color:#585c76; margin-top:4px; }
+
+        .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
+        .stat-card { position:relative; display:flex; gap:14px; align-items:flex-start; padding:18px; background:white; border:1px solid #e2e3f3; border-radius:16px; overflow:hidden; min-width:0; box-shadow:0 4px 16px rgba(71,71,76,.05); }
+        .stat-card.violet { --accent:#4318d1; }
+        .stat-card.blue   { --accent:#4318d1; }
+        .stat-card.green  { --accent:#15924a; }
+        .stat-card.indigo { --accent:#4318d1; }
+        .stat-icon { width:48px; height:48px; flex-shrink:0; border-radius:50%; display:grid; place-items:center; color:white; background:var(--accent); }
+        .stat-content { display:flex; flex-direction:column; min-width:0; }
+        .stat-label { font-size:13px; color:#585c76; }
+        .stat-value { font-size:24px; font-weight:800; overflow-wrap:anywhere; }
+        .stat-note { font-size:12px; color:#585c76; margin-top:2px; }
+        .sparkline { position:absolute; right:10px; bottom:8px; width:64px; height:24px; color:var(--accent); opacity:.8; }
+
+        .overview-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:20px; margin-bottom:24px; }
+        .panel { background:white; border:1px solid #e2e3f3; border-radius:16px; padding:18px; min-width:0; box-shadow:0 4px 16px rgba(71,71,76,.05); }
+        .panel-header { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:18px; flex-wrap:wrap; }
+        .panel-header h3 { display:flex; align-items:center; gap:8px; font-size:17px; }
+        .panel-header h3 svg { color:#4318d1; }
+        .panel-hint { font-size:12px; color:#585c76; }
+        .panel-empty { color:#585c76; font-size:14px; text-align:center; padding:30px 0; }
+        .link-button { background:none; border:none; color:#4318d1; font-weight:700; font-size:13px; cursor:pointer; }
+
+        .chart { display:grid; grid-template-columns:48px 1fr; grid-template-rows:220px auto; column-gap:8px; padding-top:12px; }
+        .chart-y { display:flex; flex-direction:column; justify-content:space-between; font-size:11px; color:#585c76; }
+        .chart-y span { line-height:0; }
+        .chart-plot { position:relative; }
+        .chart-plot svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+        .grid-line { stroke:#ebecf7; stroke-width:1; vector-effect:non-scaling-stroke; }
+        .chart-area { fill:rgba(67,24,209,.12); }
+        .chart-stroke { fill:none; stroke:#4318d1; stroke-width:2; vector-effect:non-scaling-stroke; }
+        .chart-hit { position:absolute; top:0; bottom:0; transform:translateX(-50%); outline:none; }
+        .chart-dot { position:absolute; left:50%; width:10px; height:10px; border-radius:50%; background:#4318d1; border:2px solid white; transform:translate(-50%,-50%); }
+        .chart-tip { position:absolute; left:50%; transform:translate(-50%,calc(-100% - 10px)); background:#4318d1; color:#ffffff; font-size:12px; font-weight:700; padding:5px 9px; border-radius:8px; white-space:nowrap; opacity:0; pointer-events:none; z-index:1; }
+        .chart-hit:hover .chart-tip, .chart-hit:focus .chart-tip { opacity:1; }
+        .chart-x { grid-column:2; display:flex; margin-top:10px; font-size:12px; color:#585c76; }
+        .chart-x span { flex:1; text-align:center; }
+
+        .donut-wrap { display:flex; align-items:center; justify-content:center; gap:20px; flex-wrap:wrap; }
+        .donut { position:relative; width:170px; height:170px; }
+        .donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+        .donut-center strong { font-size:24px; }
+        .donut-center span { font-size:12px; color:#585c76; }
+        .legend { list-style:none; display:flex; flex-direction:column; gap:10px; }
+        .legend li { display:flex; gap:10px; align-items:flex-start; }
+        .legend i { width:11px; height:11px; border-radius:50%; margin-top:3px; }
+        .legend strong, .legend span { display:block; font-size:13px; }
+        .legend strong { font-weight:600; }
+        .legend span { color:#585c76; }
+
+        .table-scroll { overflow-x:auto; }
+        .orders-table { width:100%; border-collapse:collapse; font-size:13px; }
+        .orders-table th { text-align:left; padding:10px; background:#efeffb; font-size:12px; white-space:nowrap; }
+        .orders-table td { padding:12px 10px; border-bottom:1px solid #ebecf7; }
+        .orders-table .status { padding:5px 10px; font-size:11px; text-transform:none; letter-spacing:0; }
+        .status.paid { background:#dfdff1; color:#2a315e; }
+        .status.pending { background:#efeaff; color:#2e0f9e; }
+
+        .top-list { list-style:none; }
+        .top-list li { display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid #ebecf7; }
+        .top-list li:last-child { border-bottom:none; }
+        .top-thumb { width:42px; height:42px; flex-shrink:0; border-radius:10px; overflow:hidden; display:grid; place-items:center; background:#eeeff8; color:#4318d1; }
+        .top-thumb img { width:100%; height:100%; object-fit:cover; }
+        .top-info { flex:1; min-width:0; }
+        .top-info strong { display:block; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .top-info span { font-size:12px; color:#585c76; }
+        .top-list b { color:#4318d1; font-size:13px; }
+
+        .orders-table td { white-space:nowrap; }
+        .revenue-summary { background:white; color:#121737; border:1px solid #e2e3f3; border-radius:16px; }
+        .total-revenue, .revenue-item, .revenue-item:hover { background:#efeffb; }
+        .orders-count { border-top-color:#e2e3f3; }
+        .revenue-item.pending strong { color:#4318d1; }
+        .revenue-item.paid strong { color:#4318d1; }
+        .revenue-item.delivered strong { color:#166534; }
+        .view-details-btn { background:#4318d1; }
+
+        @media (max-width:1200px) {
+          .stats-grid { grid-template-columns:1fr 1fr; }
+          .overview-grid { grid-template-columns:minmax(0,1fr); }
+        }
+        @media (max-width:900px) {
+          .sidebar { position:fixed; left:0; z-index:900; transform:translateX(-100%); visibility:hidden; transition:transform .25s, visibility .25s; }
+          .sidebar.open { transform:none; visibility:visible; }
+          .sidebar-backdrop { display:block; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:890; }
+          .menu-button { display:flex; }
+          .topbar { padding:12px 16px; }
+        }
+        @media (max-width:600px) {
+          .stats-grid { grid-template-columns:1fr; gap:10px; }
+          .greeting h2 { font-size:22px; }
+          .topbar-user span { display:none; }
         }
       `}</style>
     </>

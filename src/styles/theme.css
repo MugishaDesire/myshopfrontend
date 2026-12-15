@@ -1,0 +1,14 @@
+/* One palette for the whole site. Colours were sampled from the MyShop home page design.
+   To restyle, change the values here and in the matching hex codes (search for the old value). */
+:root {
+  --c-primary:      #4318d1;  /* buttons, links, active states */
+  --c-primary-2:    #6d3df0;  /* gradient end, focus rings */
+  --c-primary-deep: #2e0f9e;  /* gradient start, pressed */
+  --c-primary-soft: #efeaff;  /* tinted backgrounds */
+  --c-primary-line: #d9ccff;  /* borders on tinted backgrounds */
+  --c-primary-light:#b9a5ff;  /* text on dark surfaces */
+  --c-ink:          #0f1a37;  /* text, footer, dark surfaces */
+  --c-gold:         #fcca0b;  /* deals button, ratings */
+  --c-bg:           #fbfaff;
+  --c-line:         #e7e5f4;
+}

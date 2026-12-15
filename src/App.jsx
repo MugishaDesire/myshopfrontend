@@ -1,8 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
-import Navbar from "./components/Navbar";
+import SiteHeader from "./components/layout/SiteHeader";
 // import ProductCard from "./components/ProductCard";
 import Footer from "./components/Footer";
+import SiteMenu from "./components/SiteMenu";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
@@ -23,7 +24,7 @@ import Wishlist from "./pages/Wishlist";
 import Cart from "./pages/Cart";
 import CourierDashboard from "./pages/CourierDashboard"; // ✅ uncommented
 
-const NAVBAR_PAGES = ["/", "/about", "/contact", "/services"];
+const NAVBAR_PAGES = ["/about", "/contact", "/services"];
 
 // ✅ Guard for courier-only routes
 function CourierRoute({ user, children }) {
@@ -49,7 +50,7 @@ function AppLayout({
 
   return (
     <>
-      {showNavbar && <Navbar />}
+      {showNavbar && <SiteHeader />}
       <Routes>
 
         {/* ── Public routes ──────────────────────────────── */}
@@ -139,6 +140,7 @@ function AppLayout({
 
       </Routes>
       <Footer />
+      <SiteMenu />
     </>
   );
 }

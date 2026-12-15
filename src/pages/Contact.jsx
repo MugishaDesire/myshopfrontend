@@ -20,12 +20,12 @@ export default function Contact() {
           max-width: 700px;
           margin: 60px auto;
           padding: 50px 40px;
-          background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+          background: linear-gradient(135deg, #ffffff 0%, #f1f1fb 100%);
           border-radius: 20px;
           box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
           text-align: center;
-          border: 1px solid rgba(59, 130, 246, 0.1);
+          border: 1px solid rgba(67,24,209,0.1);
           animation: fadeIn 0.6s ease;
         }
 
@@ -43,9 +43,9 @@ export default function Contact() {
         .contact-title {
           font-size: 2.8rem;
           font-weight: 800;
-          color: #1e293b;
+          color: #161c43;
           margin-bottom: 24px;
-          background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+          background: linear-gradient(135deg, #141a3d 0%, #4a4d63 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           letter-spacing: -0.5px;
@@ -53,7 +53,7 @@ export default function Contact() {
 
         .contact-text {
           font-size: 1.2rem;
-          color: #64748b;
+          color: #666a89;
           line-height: 1.6;
           margin-bottom: 40px;
           max-width: 500px;
@@ -73,7 +73,7 @@ export default function Contact() {
         .contact-list li {
           font-size: 1.1rem;
           padding: 20px 24px;
-          border-bottom: 1px solid #e2e8f0;
+          border-bottom: 1px solid #ddddf0;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -88,7 +88,7 @@ export default function Contact() {
         .contact-list li:hover {
           transform: translateY(-2px);
           box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-          border-color: #3b82f6;
+          border-color: #6d3df0;
         }
 
         .contact-list li:last-child {
@@ -97,7 +97,7 @@ export default function Contact() {
         }
 
         .contact-list strong {
-          color: #2563eb;
+          color: #4318d1;
           font-weight: 700;
           min-width: 100px;
           text-align: right;
@@ -109,7 +109,7 @@ export default function Contact() {
           display: inline-block;
           width: 8px;
           height: 8px;
-          background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+          background: linear-gradient(135deg, #4318d1 0%, #4318d1 100%);
           border-radius: 50%;
           margin-right: 8px;
         }
@@ -170,7 +170,7 @@ export default function Contact() {
         @media print {
           .contact-container {
             box-shadow: none;
-            border: 1px solid #ddd;
+            border: 1px solid #cfd0eb;
             margin: 20px;
           }
           
@@ -182,7 +182,7 @@ export default function Contact() {
 
         /* Accessibility improvements */
         .contact-list li:focus-within {
-          outline: 2px solid #3b82f6;
+          outline: 2px solid #6d3df0;
           outline-offset: 2px;
         }
       `}</style>
