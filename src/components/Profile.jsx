@@ -172,9 +172,9 @@ export default function Profile() {
     if (/[0-9]/.test(pw)) score++;
     if (/[^A-Za-z0-9]/.test(pw)) score++;
     if (score <= 1) return { label: "Weak", color: "#ef4444", width: "20%" };
-    if (score === 2) return { label: "Fair", color: "#4318d1", width: "45%" };
-    if (score === 3) return { label: "Good", color: "#4318d1", width: "65%" };
-    if (score === 4) return { label: "Strong", color: "#10b981", width: "85%" };
+    if (score === 2) return { label: "Fair", color: "#111827", width: "45%" };
+    if (score === 3) return { label: "Good", color: "#111827", width: "65%" };
+    if (score === 4) return { label: "Strong", color: "#059669", width: "85%" };
     return { label: "Very Strong", color: "#059669", width: "100%" };
   };
 
@@ -577,14 +577,14 @@ export default function Profile() {
 
         .profile-page {
           min-height: 100vh;
-          background: #ececf7;
+          background: #f3f4f6;
           font-family: 'DM Sans', sans-serif;
         }
 
         /* ── NAV ── */
         .profile-nav {
           background: white;
-          border-bottom: 1px solid #ddddf0;
+          border-bottom: 1px solid #e5e7eb;
           position: sticky;
           top: 0;
           z-index: 100;
@@ -601,7 +601,7 @@ export default function Profile() {
         }
         .nav-back {
           text-decoration: none;
-          color: #4318d1;
+          color: #111827;
           font-weight: 600;
           font-size: 0.9rem;
           display: flex;
@@ -613,7 +613,7 @@ export default function Profile() {
         .nav-brand {
           font-family: 'DM Serif Display', serif;
           font-size: 1.4rem;
-          color: #161c43;
+          color: #111827;
           letter-spacing: -0.5px;
         }
         .nav-logout {
@@ -649,12 +649,12 @@ export default function Profile() {
           top: 80px;
         }
         .avatar-card {
-          background: linear-gradient(135deg, #4318d1 0%, #4318d1 100%);
+          background: #111827;
           border-radius: 20px;
           padding: 2rem 1.5rem;
           text-align: center;
           color: #ffffff;
-          box-shadow: 0 10px 30px rgba(67,24,209,0.3);
+          box-shadow: 0 10px 30px rgba(17,24,39,0.18);
         }
         .avatar-ring {
           width: 80px;
@@ -677,7 +677,7 @@ export default function Profile() {
           justify-content: center;
           font-size: 1.5rem;
           font-weight: 700;
-          color: #4318d1;
+          color: #111827;
           font-family: 'DM Serif Display', serif;
         }
         .sidebar-name {
@@ -727,33 +727,33 @@ export default function Profile() {
           padding: 1rem 1.25rem;
           background: none;
           border: none;
-          border-bottom: 1px solid #edeef8;
+          border-bottom: 1px solid #f3f4f6;
           text-align: left;
           cursor: pointer;
           font-size: 0.9rem;
           font-weight: 500;
-          color: #4b4e65;
+          color: #4b5563;
           transition: all 0.2s;
           font-family: 'DM Sans', sans-serif;
         }
         .sidebar-link:last-child { border-bottom: none; }
-        .sidebar-link:hover { background: #f1f1fb; color: #161c43; }
+        .sidebar-link:hover { background: #f3f4f6; color: #111827; }
         .sidebar-link.active {
-          background: linear-gradient(135deg, #f0f1f9 0%, #e2e2f2 100%);
-          color: #4318d1;
+          background: #f3f4f6;
+          color: #111827;
           font-weight: 600;
-          border-left: 3px solid #6d3df0;
+          border-left: 3px solid #111827;
         }
         .link-icon { font-size: 1.1rem; }
-        .link-arrow { margin-left: auto; font-size: 1.2rem; color: #cdcedf; }
-        .sidebar-link.active .link-arrow { color: #4318d1; }
+        .link-arrow { margin-left: auto; font-size: 1.2rem; color: #6b7280; }
+        .sidebar-link.active .link-arrow { color: #111827; }
         .back-to-dash {
           display: flex;
           align-items: center;
           justify-content: center;
           gap: 0.5rem;
           text-decoration: none;
-          color: #666a89;
+          color: #6b7280;
           font-size: 0.875rem;
           font-weight: 500;
           padding: 0.75rem;
@@ -762,7 +762,7 @@ export default function Profile() {
           transition: all 0.2s;
           box-shadow: 0 2px 8px rgba(0,0,0,0.04);
         }
-        .back-to-dash:hover { background: #edeef8; color: #161c43; }
+        .back-to-dash:hover { background: #f3f4f6; color: #111827; }
 
         /* ── MAIN PANEL ── */
         .profile-main {
@@ -785,17 +785,17 @@ export default function Profile() {
           align-items: flex-start;
           justify-content: space-between;
           margin-bottom: 2rem;
-          border-bottom: 1px solid #edeef8;
+          border-bottom: 1px solid #f3f4f6;
           padding-bottom: 1.5rem;
         }
         .panel-title {
           font-family: 'DM Serif Display', serif;
           font-size: 1.6rem;
-          color: #161c43;
+          color: #111827;
           margin-bottom: 0.25rem;
         }
         .panel-subtitle {
-          color: #666a89;
+          color: #6b7280;
           font-size: 0.875rem;
         }
 
@@ -831,7 +831,7 @@ export default function Profile() {
         .form-group label {
           font-size: 0.85rem;
           font-weight: 600;
-          color: #2a315e;
+          color: #374151;
           letter-spacing: 0.02em;
         }
         .req { color: #ef4444; }
@@ -850,19 +850,19 @@ export default function Profile() {
         .input-wrap input {
           width: 100%;
           padding: 0.8rem 1rem 0.8rem 2.6rem;
-          border: 2px solid #ddddf0;
+          border: 2px solid #e5e7eb;
           border-radius: 10px;
           font-size: 0.95rem;
           font-family: 'DM Sans', sans-serif;
-          color: #161c43;
-          background: #f7f7fd;
+          color: #111827;
+          background: #f9fafb;
           transition: all 0.2s;
           outline: none;
         }
         .input-wrap input:focus {
-          border-color: #6d3df0;
+          border-color: #D4AF37;
           background: white;
-          box-shadow: 0 0 0 3px rgba(67,24,209,0.1);
+          box-shadow: 0 0 0 3px rgba(212,175,55,0.1);
         }
         .input-wrap input.error {
           border-color: #ef4444;
@@ -899,7 +899,7 @@ export default function Profile() {
         .strength-bar {
           flex: 1;
           height: 6px;
-          background: #ddddf0;
+          background: #e5e7eb;
           border-radius: 3px;
           overflow: hidden;
         }
@@ -936,8 +936,8 @@ export default function Profile() {
           display: flex;
           flex-direction: column;
           gap: 0.2rem;
-          background: #f1f1fb;
-          border: 1px solid #ddddf0;
+          background: #f3f4f6;
+          border: 1px solid #e5e7eb;
           border-radius: 10px;
           padding: 0.6rem 1rem;
         }
@@ -945,27 +945,27 @@ export default function Profile() {
           font-size: 0.72rem;
           text-transform: uppercase;
           letter-spacing: 0.08em;
-          color: #9294ba;
+          color: #6b7280;
           font-weight: 600;
         }
         .info-chip-value {
           font-size: 0.875rem;
           font-weight: 600;
-          color: #161c43;
+          color: #111827;
         }
         .status-active { color: #059669; }
 
         /* Security tips */
         .security-tips {
           margin: 0 2rem 1.5rem;
-          background: #f0f0f8;
-          border: 1px solid #cacbe8;
+          background: #f3f4f6;
+          border: 1px solid #d1d5db;
           border-radius: 12px;
           padding: 1rem 1.25rem;
         }
         .tips-title {
           font-weight: 700;
-          color: #23284d;
+          color: #111827;
           font-size: 0.875rem;
           margin-bottom: 0.6rem;
         }
@@ -977,7 +977,7 @@ export default function Profile() {
         }
         .security-tips ul li {
           font-size: 0.83rem;
-          color: #262c54;
+          color: #111827;
         }
 
         /* Form actions */
@@ -987,25 +987,25 @@ export default function Profile() {
           justify-content: flex-end;
           margin-top: 1.5rem;
           padding-top: 1.5rem;
-          border-top: 1px solid #edeef8;
+          border-top: 1px solid #f3f4f6;
         }
         .btn-ghost {
           padding: 0.75rem 1.5rem;
           background: none;
-          border: 2px solid #ddddf0;
+          border: 2px solid #e5e7eb;
           border-radius: 10px;
-          color: #666a89;
+          color: #6b7280;
           font-weight: 600;
           font-size: 0.9rem;
           cursor: pointer;
           font-family: 'DM Sans', sans-serif;
           transition: all 0.2s;
         }
-        .btn-ghost:hover:not(:disabled) { border-color: #cdcedf; background: #f1f1fb; }
+        .btn-ghost:hover:not(:disabled) { border-color: #d1d5db; background: #f3f4f6; }
         .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
         .btn-save {
           padding: 0.75rem 2rem;
-          background: linear-gradient(135deg, #4318d1 0%, #4318d1 100%);
+          background: #111827;
           color: #ffffff;
           border: none;
           border-radius: 10px;
@@ -1017,13 +1017,13 @@ export default function Profile() {
           align-items: center;
           gap: 0.5rem;
           transition: all 0.2s;
-          box-shadow: 0 4px 12px rgba(67,24,209,0.3);
+          box-shadow: 0 4px 12px rgba(17,24,39,0.18);
         }
         .btn-save:hover:not(:disabled) {
           transform: translateY(-2px);
-          box-shadow: 0 6px 18px rgba(67,24,209,0.4);
+          box-shadow: 0 6px 18px rgba(17,24,39,0.22);
         }
-        .btn-save:disabled { background: #9294ba; box-shadow: none; cursor: not-allowed; }
+        .btn-save:disabled { background: #9ca3af; box-shadow: none; cursor: not-allowed; }
         .spinner {
           width: 15px;
           height: 15px;
@@ -1036,7 +1036,7 @@ export default function Profile() {
 
         /* ── PAYMENT ── */
         .btn-add-card {
-          background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+          background: #059669;
           color: white;
           border: none;
           padding: 0.6rem 1.2rem;
@@ -1061,15 +1061,15 @@ export default function Profile() {
           align-items: center;
           justify-content: space-between;
           padding: 1.25rem 1.5rem;
-          background: #f1f1fb;
-          border: 2px solid #ddddf0;
+          background: #f3f4f6;
+          border: 2px solid #e5e7eb;
           border-radius: 14px;
           gap: 1rem;
           transition: all 0.2s;
         }
         .card-item.default {
-          border-color: #6d3df0;
-          background: linear-gradient(135deg, #f0f1f9 0%, #f0f0f8 100%);
+          border-color: #111827;
+          background: #f3f4f6;
         }
         .card-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
         .card-left { display: flex; align-items: center; gap: 1rem; }
@@ -1084,15 +1084,15 @@ export default function Profile() {
           font-weight: 800;
           letter-spacing: 0.05em;
         }
-        .card-logo.visa { background: #2b3260; color: white; }
-        .card-logo.mastercard { background: linear-gradient(135deg, #eb001b, #4318d1); color: #ffffff; }
+        .card-logo.visa { background: #374151; color: white; }
+        .card-logo.mastercard { background: linear-gradient(135deg, #eb001b, #111827); color: #ffffff; }
         .card-details { display: flex; flex-direction: column; gap: 0.2rem; }
-        .card-number { font-weight: 600; font-size: 0.95rem; color: #161c43; letter-spacing: 0.05em; }
-        .card-expiry { font-size: 0.8rem; color: #666a89; }
+        .card-number { font-weight: 600; font-size: 0.95rem; color: #111827; letter-spacing: 0.05em; }
+        .card-expiry { font-size: 0.8rem; color: #6b7280; }
         .card-right { display: flex; align-items: center; gap: 0.6rem; }
         .default-badge {
-          background: #e2e2f2;
-          color: #4318d1;
+          background: #e5e7eb;
+          color: #111827;
           font-size: 0.72rem;
           font-weight: 700;
           padding: 0.2rem 0.6rem;
@@ -1110,8 +1110,8 @@ export default function Profile() {
           font-family: 'DM Sans', sans-serif;
           transition: all 0.2s;
         }
-        .card-action.edit { background: #edeef8; color: #4b4e65; }
-        .card-action.edit:hover { background: #4318d1; color: #ffffff; }
+        .card-action.edit { background: #f3f4f6; color: #4b5563; }
+        .card-action.edit:hover { background: #111827; color: #ffffff; }
         .card-action.remove { background: #fee2e2; color: #dc2626; }
         .card-action.remove:hover { background: #dc2626; color: white; }
         .payment-notice {
@@ -1119,12 +1119,12 @@ export default function Profile() {
           display: flex;
           align-items: flex-start;
           gap: 0.75rem;
-          background: #f1f1fb;
-          border: 1px solid #ddddf0;
+          background: #f3f4f6;
+          border: 1px solid #e5e7eb;
           border-radius: 10px;
           padding: 1rem 1.25rem;
           font-size: 0.83rem;
-          color: #666a89;
+          color: #6b7280;
           line-height: 1.5;
         }
         .payment-notice span { font-size: 1.1rem; margin-top: 0.1rem; }
@@ -1137,15 +1137,15 @@ export default function Profile() {
           align-items: center;
           justify-content: center;
           gap: 1rem;
-          background: #ececf7;
-          color: #666a89;
+          background: #f3f4f6;
+          color: #6b7280;
           font-family: 'DM Sans', sans-serif;
         }
         .loading-spinner {
           width: 40px;
           height: 40px;
-          border: 3px solid #ddddf0;
-          border-top-color: #6d3df0;
+          border: 3px solid #e5e7eb;
+          border-top-color: #111827;
           border-radius: 50%;
           animation: spin 1s linear infinite;
         }

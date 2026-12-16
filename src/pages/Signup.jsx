@@ -392,10 +392,10 @@ export default function Signup() {
                 {/* Google signup */}
                 <button className="google-btn" type="button">
                   <svg width="16" height="16" viewBox="0 0 48 48" style={{ flexShrink: 0 }}>
-                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                    <path fill="#4318d1" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                    <path fill="#4318d1" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                    <path fill="#ea4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285f4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                    <path fill="#fbbc05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                    <path fill="#34a853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
                   </svg>
                   Sign up with Google
                 </button>
@@ -415,7 +415,7 @@ export default function Signup() {
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         .signup-page {
           min-height: 100vh;
-          background: #eaeaf6;
+          background: #f3f4f6;
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
           display: flex;
           align-items: center;
@@ -435,13 +435,13 @@ export default function Signup() {
           width: 100%;
           background: white;
           border-radius: 18px;
-          border: 1px solid #ddddf0;
+          border: 1px solid #e5e7eb;
           box-shadow: 0 4px 32px rgba(0,0,0,.08);
           overflow: hidden;
         }
         .signup-branding {
           flex: 0 0 320px;
-          background: #121736;
+          background: #1f2937;
           color: white;
           padding: 2.5rem 2rem;
           display: flex;
@@ -457,7 +457,7 @@ export default function Signup() {
         }
         .logo-icon {
           width: 34px; height: 34px;
-          // background: #14193b;
+          // background: #1f2937;
           border-radius: 8px;
           display: flex; align-items: center; justify-content: center;
           flex-shrink: 0;
@@ -465,13 +465,13 @@ export default function Signup() {
         .brand-content h1 {
           font-size: 1.75rem;
           font-weight: 600;
-          color: #edeef8;
+          color: #f3f4f6;
           margin-bottom: .5rem;
           letter-spacing: -.3px;
         }
         .brand-desc {
           font-size: 13.5px;
-          color: #9294ba;
+          color: #6b7280;
           line-height: 1.6;
           margin-bottom: 1.75rem;
         }
@@ -486,11 +486,11 @@ export default function Signup() {
           align-items: center;
           gap: 10px;
           font-size: 13px;
-          color: #cdcedf;
+          color: #d1d5db;
         }
         .feature-dot {
           width: 6px; height: 6px;
-          background: #4318d1;
+          background: #D4AF37;
           border-radius: 50%;
           flex-shrink: 0;
         }
@@ -503,11 +503,11 @@ export default function Signup() {
         .testimonial-card p {
           font-size: 13px;
           font-style: italic;
-          color: #ddddf0;
+          color: #e5e7eb;
           margin-bottom: 6px;
           line-height: 1.5;
         }
-        .testimonial-card span { font-size: 12px; color: #9294ba; }
+        .testimonial-card span { font-size: 12px; color: #6b7280; }
         .signup-form-container {
           flex: 1;
           padding: 2.5rem 2.25rem;
@@ -518,13 +518,13 @@ export default function Signup() {
         .form-content h2 {
           font-size: 1.6rem;
           font-weight: 600;
-          color: #161c43;
+          color: #111827;
           margin-bottom: 4px;
           letter-spacing: -.3px;
         }
         .form-subtitle {
           font-size: 13.5px;
-          color: #666a89;
+          color: #6b7280;
           margin-bottom: 1.5rem;
         }
         .server-error {
@@ -552,7 +552,7 @@ export default function Signup() {
           outline: none;
           background: transparent;
           font-size: 14px;
-          color: #161c43;
+          color: #111827;
           padding: 10px 10px 10px 0;
           font-family: inherit;
           min-width: 0;
@@ -563,7 +563,7 @@ export default function Signup() {
           border: none;
           padding: 0 10px;
           cursor: pointer;
-          color: #9294ba;
+          color: #6b7280;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -572,9 +572,9 @@ export default function Signup() {
           outline: none;
           height: 100%;
         }
-        .eye-btn:hover { color: #4b4e65; }
+        .eye-btn:hover { color: #4b5563; }
         .eye-btn:focus-visible {
-          outline: 2px solid #6d3df0;
+          outline: 2px solid #D4AF37;
           outline-offset: -2px;
           border-radius: 4px;
         }
@@ -587,7 +587,7 @@ export default function Signup() {
         .field-hint {
           display: block;
           font-size: 12px;
-          color: #9294ba;
+          color: #6b7280;
           margin-top: 5px;
         }
         .terms-field { margin-bottom: 1.25rem; }
@@ -600,22 +600,22 @@ export default function Signup() {
         .terms-label input[type="checkbox"] {
           width: 15px;
           height: 15px;
-          accent-color: #4318d1;
+          accent-color: #111827;
           flex-shrink: 0;
           margin-top: 2px;
           cursor: pointer;
         }
         .terms-text {
           font-size: 13px;
-          color: #4b4e65;
+          color: #4b5563;
           line-height: 1.5;
         }
-        .terms-text a { color: #4318d1; font-weight: 500; text-decoration: none; }
+        .terms-text a { color: #111827; font-weight: 500; text-decoration: none; }
         .terms-text a:hover { text-decoration: underline; }
         .submit-btn {
           width: 100%;
           padding: 11px;
-          background: #4318d1;
+          background: #111827;
           color: white;
           border: none;
           border-radius: 10px;
@@ -629,7 +629,7 @@ export default function Signup() {
           transition: all .2s;
           font-family: inherit;
         }
-        .submit-btn:hover:not(:disabled) { background: #4318d1; }
+        .submit-btn:hover:not(:disabled) { background: #111827; }
         .spinner {
           width: 16px; height: 16px;
           border: 2px solid rgba(255,255,255,.3);
@@ -639,15 +639,15 @@ export default function Signup() {
           flex-shrink: 0;
         }
         .google-btn:hover {
-          background: #f1f1fb;
-          border-color: #bcbdd4;
+          background: #f3f4f6;
+          border-color: #d1d5db;
         }
         .login-text {
           text-align: center;
           font-size: 13px;
-          color: #666a89;
+          color: #6b7280;
         }
-        .login-text a { color: #4318d1; font-weight: 600; text-decoration: none; }
+        .login-text a { color: #111827; font-weight: 600; text-decoration: none; }
         .login-text a:hover { text-decoration: underline; }
         @media (max-width: 768px) {
           .signup-card { flex-direction: column; max-width: 480px; }

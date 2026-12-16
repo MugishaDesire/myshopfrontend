@@ -80,7 +80,7 @@ export default function PaymentForm() {
       <button
         onClick={handlePayment}
         disabled={loading}
-        style={{ padding: "10px 24px", background: "#4318d1", color: "#ffffff", border: "none", cursor: "pointer" }}
+        style={{ padding: "10px 24px", background: "#111827", color: "#ffffff", border: "none", cursor: "pointer" }}
       >
         {loading ? "Processing..." : "Pay Now"}
       </button>

@@ -135,7 +135,7 @@ export default function VerifyOtp({ onLogin }) {
           bottom: 24px;
           left: 50%;
           transform: translateX(-50%);
-          background: #121635;
+          background: #1f2937;
           color: white;
           padding: 12px 24px;
           border-radius: 100px;
@@ -146,7 +146,7 @@ export default function VerifyOtp({ onLogin }) {
           animation: slideUp 0.3s ease;
         }
         .toast.success {
-          background: #10b981;
+          background: #059669;
         }
         .toast.error {
           background: #ef4444;
@@ -162,8 +162,8 @@ export default function VerifyOtp({ onLogin }) {
           }
         }
         .otp-input:focus {
-          border-color: #6d3df0;
-          box-shadow: 0 0 0 4px rgba(109,61,240,0.1);
+          border-color: #D4AF37;
+          box-shadow: 0 0 0 4px rgba(212,175,55,0.1);
         }
         .button-loading {
           position: relative;
@@ -219,7 +219,7 @@ export default function VerifyOtp({ onLogin }) {
                 onPaste={index === 0 ? handlePaste : undefined}
                 style={{
                   ...styles.otpInput,
-                  borderColor: digit ? "#6d3df0" : "#ddddf0",
+                  borderColor: digit ? "#374151" : "#e5e7eb",
                 }}
                 className="otp-input"
                 autoFocus={index === 0}
@@ -282,8 +282,8 @@ const styles = {
     justifyContent: "center",
     alignItems: "center",
     minHeight: "100vh",
-    backgroundColor: "#f1f2fc",
-    backgroundImage: "radial-gradient(circle at 10% 20%, rgba(109,61,240,0.03) 0%, transparent 30%)",
+    backgroundColor: "#f9fafb",
+    backgroundImage: "radial-gradient(circle at 10% 20%, rgba(17,24,39,0.03) 0%, transparent 30%)",
     fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
     padding: "20px",
   },
@@ -313,7 +313,7 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#f0f0f8",
+    backgroundColor: "#f3f4f6",
     borderRadius: "24px",
   },
   iconRing: {
@@ -322,20 +322,20 @@ const styles = {
     left: "-8px",
     right: "-8px",
     bottom: "-8px",
-    border: "2px solid #e6e6f4",
+    border: "2px solid #e5e7eb",
     borderRadius: "32px",
     animation: "pulse 2s infinite",
   },
   title: {
     fontSize: "28px",
     fontWeight: "700",
-    color: "#0e122b",
+    color: "#111827",
     margin: "0 0 12px 0",
     letterSpacing: "-0.02em",
   },
   subtitle: {
     fontSize: "16px",
-    color: "#4b4e65",
+    color: "#4b5563",
     marginBottom: "32px",
     lineHeight: 1.6,
     maxWidth: "320px",
@@ -368,7 +368,7 @@ const styles = {
   otpInput: {
     width: "56px",
     height: "64px",
-    border: "2px solid #ddddf0",
+    border: "2px solid #e5e7eb",
     borderRadius: "16px",
     fontSize: "24px",
     fontWeight: "600",
@@ -376,12 +376,12 @@ const styles = {
     outline: "none",
     transition: "all 0.2s",
     backgroundColor: "white",
-    color: "#0e122b",
+    color: "#111827",
   },
   button: {
     width: "100%",
     padding: "16px 24px",
-    background: "linear-gradient(135deg, #4318d1, #4318d1)",
+    background: "#111827",
     color: "white",
     border: "none",
     borderRadius: "16px",
@@ -390,12 +390,12 @@ const styles = {
     cursor: "pointer",
     transition: "all 0.2s",
     marginBottom: "20px",
-    boxShadow: "0 4px 6px -1px rgba(67,24,209,0.2)",
+    boxShadow: "0 4px 6px -1px rgba(17,24,39,0.12)",
   },
   buttonDisabled: {
     opacity: 0.6,
     cursor: "not-allowed",
-    background: "linear-gradient(135deg, #9294ba, #666a89)",
+    background: "#9ca3af",
     boxShadow: "none",
   },
   resendSection: {
@@ -403,12 +403,12 @@ const styles = {
   },
   resendText: {
     fontSize: "14px",
-    color: "#666a89",
+    color: "#6b7280",
   },
   resendLink: {
     background: "none",
     border: "none",
-    color: "#4318d1",
+    color: "#111827",
     fontWeight: "600",
     cursor: "pointer",
     fontSize: "14px",
@@ -416,13 +416,13 @@ const styles = {
     transition: "color 0.2s",
   },
   resendDisabled: {
-    color: "#9294ba",
+    color: "#6b7280",
     cursor: "not-allowed",
   },
   divider: {
     position: "relative",
     margin: "24px 0",
-    borderTop: "1px solid #ddddf0",
+    borderTop: "1px solid #e5e7eb",
   },
   dividerText: {
     position: "absolute",
@@ -431,14 +431,14 @@ const styles = {
     transform: "translate(-50%, -50%)",
     backgroundColor: "white",
     padding: "0 12px",
-    color: "#9294ba",
+    color: "#6b7280",
     fontSize: "13px",
     fontWeight: "500",
   },
   backBtn: {
     background: "none",
     border: "none",
-    color: "#666a89",
+    color: "#6b7280",
     fontSize: "14px",
     fontWeight: "500",
     cursor: "pointer",
@@ -460,10 +460,10 @@ const styles = {
   },
   footerText: {
     fontSize: "13px",
-    color: "#9294ba",
+    color: "#6b7280",
   },
   footerHighlight: {
-    color: "#4318d1",
+    color: "#111827",
     fontWeight: "600",
   },
 };

@@ -1,5 +1,7 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
+import usePagination from "../hooks/usePagination.js";
+import Pagination from "../components/Pagination.jsx";
 import useMyOrders from "../hooks/useMyOrders.js";
 import { getStatusColor } from "../utils/orders.js";
 
@@ -24,6 +26,9 @@ export default function MyOrders() {
     if (filter === "delivered") return groupedOrders.filter((o) => o.status === "Delivered");
     return groupedOrders;
   }, [groupedOrders, filter]);
+
+  const ordersPager = usePagination(filteredOrders, 10, filter);
+  const listRef = useRef(null);
 
   const getStatusIcon = (status = "") => {
     switch (status.toLowerCase()) {
@@ -82,9 +87,9 @@ export default function MyOrders() {
         </div>
 
         {/* Orders List */}
-        <div className="orders-list-container">
+        <div className="orders-list-container" ref={listRef}>
           {filteredOrders.length > 0 ? (
-            filteredOrders.map((orderGroup) => (
+            ordersPager.pageItems.map((orderGroup) => (
               <div key={orderGroup.id} className="order-card">
                 {/* Card Header */}
                 <div className="order-card-header">
@@ -167,6 +172,7 @@ export default function MyOrders() {
               <Link to="/userdashboard" className="start-shopping-btn">Start Shopping</Link>
             </div>
           )}
+          <Pagination pagination={ordersPager} label="orders" scrollTargetRef={listRef} />
         </div>
 
         {/* Order Summary */}
@@ -200,7 +206,7 @@ export default function MyOrders() {
       <style>{`
         .myorders-container {
           min-height: 100vh;
-          background: linear-gradient(135deg, #f1f1fb 0%, #edeef8 100%);
+          background: #f3f4f6;
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
           padding-bottom: 2rem;
         }
@@ -218,11 +224,11 @@ export default function MyOrders() {
         }
 
         .nav-links { display: flex; gap: 2rem; align-items: center; }
-        .nav-link { text-decoration: none; color: #666a89; font-weight: 600; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.2s ease; }
-        .nav-link:hover { color: #4318d1; background: #edeef8; }
-        .nav-link.active { color: #4318d1; background: #f0f1f9; }
-        .back-to-dashboard { text-decoration: none; color: #4318d1; font-weight: 600; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.2s ease; }
-        .back-to-dashboard:hover { background: #edeef8; }
+        .nav-link { text-decoration: none; color: #6b7280; font-weight: 600; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.2s ease; }
+        .nav-link:hover { color: #111827; background: #f3f4f6; }
+        .nav-link.active { color: #111827; background: #f3f4f6; }
+        .back-to-dashboard { text-decoration: none; color: #111827; font-weight: 600; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.2s ease; }
+        .back-to-dashboard:hover { background: #f3f4f6; }
 
         .orders-header {
           background: white;
@@ -232,13 +238,13 @@ export default function MyOrders() {
           box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
         }
 
-        .header-content h1 { font-size: 2rem; color: #161c43; margin-bottom: 0.5rem; }
-        .header-content p { color: #666a89; }
+        .header-content h1 { font-size: 2rem; color: #111827; margin-bottom: 0.5rem; }
+        .header-content p { color: #6b7280; }
 
         .order-filters { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
-        .filter-btn { padding: 0.5rem 1.5rem; border: 2px solid #ddddf0; border-radius: 50px; background: transparent; color: #666a89; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
-        .filter-btn:hover { border-color: #6d3df0; color: #4318d1; }
-        .filter-btn.active { background: #4318d1; border-color: #6d3df0; color: #ffffff; }
+        .filter-btn { padding: 0.5rem 1.5rem; border: 2px solid #e5e7eb; border-radius: 50px; background: transparent; color: #6b7280; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+        .filter-btn:hover { border-color: #111827; color: #111827; }
+        .filter-btn.active { background: #111827; border-color: #111827; color: #ffffff; }
 
         .orders-list-container { padding: 0 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
 
@@ -256,13 +262,13 @@ export default function MyOrders() {
           justify-content: space-between;
           align-items: center;
           padding: 1rem 1.5rem;
-          background: #f1f1fb;
-          border-bottom: 2px solid #ddddf0;
+          background: #f3f4f6;
+          border-bottom: 2px solid #e5e7eb;
         }
 
         .order-id-section { display: flex; flex-direction: column; }
-        .order-id-label { font-size: 0.75rem; color: #666a89; text-transform: uppercase; letter-spacing: 0.05em; }
-        .order-id-value { font-weight: 700; color: #161c43; }
+        .order-id-label { font-size: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
+        .order-id-value { font-weight: 700; color: #111827; }
 
         .order-status-badge {
           display: flex;
@@ -285,15 +291,15 @@ export default function MyOrders() {
           gap: 1rem;
           margin-bottom: 1.5rem;
           padding-bottom: 1.5rem;
-          border-bottom: 2px solid #ddddf0;
+          border-bottom: 2px solid #e5e7eb;
         }
 
         .order-detail { display: flex; flex-direction: column; }
-        .detail-label { font-size: 0.75rem; color: #666a89; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem; }
-        .detail-value { font-weight: 600; color: #161c43; }
+        .detail-label { font-size: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem; }
+        .detail-value { font-weight: 600; color: #111827; }
         .detail-value.total { color: #059669; font-size: 1.2rem; }
 
-        .order-items-preview h4 { color: #161c43; margin-bottom: 1rem; }
+        .order-items-preview h4 { color: #111827; margin-bottom: 1rem; }
         .items-list { display: flex; flex-direction: column; gap: 0.5rem; }
 
         .order-item {
@@ -301,47 +307,47 @@ export default function MyOrders() {
           justify-content: space-between;
           align-items: center;
           padding: 0.625rem 0.75rem;
-          background: #f1f1fb;
+          background: #f3f4f6;
           border-radius: 8px;
-          border: 1px solid #ddddf0;
+          border: 1px solid #e5e7eb;
         }
 
-        .item-name { flex: 2; font-weight: 500; color: #161c43; }
-        .item-quantity { flex: 0 0 60px; color: #666a89; }
+        .item-name { flex: 2; font-weight: 500; color: #111827; }
+        .item-quantity { flex: 0 0 60px; color: #6b7280; }
         .item-price { flex: 0 0 80px; text-align: right; font-weight: 700; color: #059669; }
 
         .order-card-footer {
           display: flex;
           gap: 1rem;
           padding: 1rem 1.5rem;
-          background: #f1f1fb;
-          border-top: 2px solid #ddddf0;
+          background: #f3f4f6;
+          border-top: 2px solid #e5e7eb;
           min-height: 60px;
           align-items: center;
         }
 
-        .order-action-btn { padding: 0.5rem 1rem; background: transparent; border: 2px solid #ddddf0; border-radius: 6px; color: #161c43; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
-        .order-action-btn:hover { border-color: #6d3df0; color: #4318d1; }
-        .order-action-btn.review { background: #4318d1; border-color: #6d3df0; color: #ffffff; }
-        .order-action-btn.review:hover { background: #2e0f9e; }
+        .order-action-btn { padding: 0.5rem 1rem; background: transparent; border: 2px solid #e5e7eb; border-radius: 6px; color: #111827; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+        .order-action-btn:hover { border-color: #111827; color: #111827; }
+        .order-action-btn.review { background: #111827; border-color: #111827; color: #ffffff; }
+        .order-action-btn.review:hover { background: #111827; }
 
         .no-orders { text-align: center; padding: 4rem 2rem; background: white; border-radius: 16px; }
         .no-orders-icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.5; }
-        .no-orders h3 { color: #161c43; margin-bottom: 0.5rem; }
-        .no-orders p { color: #666a89; margin-bottom: 1.5rem; }
-        .start-shopping-btn { display: inline-block; padding: 0.75rem 2rem; background: linear-gradient(135deg, #4318d1 0%, #4318d1 100%); color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.2s ease; }
-        .start-shopping-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(67,24,209,0.3); }
+        .no-orders h3 { color: #111827; margin-bottom: 0.5rem; }
+        .no-orders p { color: #6b7280; margin-bottom: 1.5rem; }
+        .start-shopping-btn { display: inline-block; padding: 0.75rem 2rem; background: #111827; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600; transition: all 0.2s ease; }
+        .start-shopping-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(17,24,39,0.18); }
 
         .order-summary { padding: 2rem; }
         .summary-card { background: white; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-        .summary-card h3 { color: #161c43; margin-bottom: 1rem; }
+        .summary-card h3 { color: #111827; margin-bottom: 1rem; }
         .summary-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
         .summary-stat { display: flex; flex-direction: column; }
-        .summary-stat .stat-label { font-size: 0.875rem; color: #666a89; }
-        .summary-stat .stat-value { font-size: 1.5rem; font-weight: 700; color: #161c43; }
+        .summary-stat .stat-label { font-size: 0.875rem; color: #6b7280; }
+        .summary-stat .stat-value { font-size: 1.5rem; font-weight: 700; color: #111827; }
 
         .orders-loading { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
-        .loading-spinner { width: 50px; height: 50px; border: 4px solid #ddddf0; border-top-color: #6d3df0; border-radius: 50%; animation: spin 1s linear infinite; }
+        .loading-spinner { width: 50px; height: 50px; border: 4px solid #e5e7eb; border-top-color: #111827; border-radius: 50%; animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
 
         @media (max-width: 1024px) {

@@ -37,19 +37,19 @@ export default function Cart() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap');
         :root {
-          --brand: #0e122b; --accent: #4318d1; --green: #10b981;
-          --red: #ef4444; --blue: #4318d1; --gold: #fcca0b;
-          --bg: #edeef8; --card: #ffffff; --border: #ddddf0;
-          --text: #161c43; --muted: #666a89;
+          --brand: #111827; --accent: #111827; --green: #059669;
+          --red: #ef4444; --blue: #111827; --gold: #D4AF37;
+          --bg: #f3f4f6; --card: #ffffff; --border: #e5e7eb;
+          --text: #1f2937; --muted: #6b7280;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         .cart-page { min-height: 100vh; background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); }
         .cart-topbar { background: var(--brand); padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-        .cart-topbar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.25rem; background: linear-gradient(90deg, #ffffff 0%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+        .cart-topbar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.25rem; background: #ffffff; -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
         .cart-topbar-right { display: flex; align-items: center; gap: 12px; }
         .tb-back { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: #ffffff; padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: background 0.2s; }
         .tb-back:hover { background: rgba(255,255,255,0.18); }
-        .cart-hero { background: linear-gradient(135deg, var(--brand) 0%, #272d56 100%); padding: 28px 24px 24px; color: #ffffff; }
+        .cart-hero { background: var(--brand); padding: 28px 24px 24px; color: #ffffff; }
         .cart-hero h1 { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; margin-bottom: 4px; }
         .cart-hero p { opacity: 0.75; font-size: 0.95rem; }
         .cart-body { max-width: 1100px; margin: 0 auto; padding: 28px 20px; display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
@@ -60,18 +60,18 @@ export default function Cart() {
         .cart-items-header span { background: var(--accent); color: #ffffff; font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
         .cart-item { display: grid; grid-template-columns: 90px 1fr auto; gap: 16px; padding: 18px 22px; border-bottom: 1px solid var(--border); align-items: center; transition: background 0.15s; }
         .cart-item:last-child { border-bottom: none; }
-        .cart-item:hover { background: #f1f1fb; }
+        .cart-item:hover { background: #f3f4f6; }
         .ci-img { width: 90px; height: 90px; border-radius: 12px; object-fit: cover; background: var(--bg); border: 1px solid var(--border); }
-        .ci-img-placeholder { width: 90px; height: 90px; border-radius: 12px; background: linear-gradient(135deg, #ddddf0, #edeef8); display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+        .ci-img-placeholder { width: 90px; height: 90px; border-radius: 12px; background: #e5e7eb; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
         .ci-info { min-width: 0; }
         .ci-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; color: var(--text); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ci-cat { display: inline-block; background: #f0f1f9; color: var(--blue); font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-bottom: 8px; }
+        .ci-cat { display: inline-block; background: #f3f4f6; color: #111827; font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-bottom: 8px; }
         .ci-price-row { display: flex; align-items: center; gap: 8px; }
         .ci-unit { color: var(--muted); font-size: 0.88rem; }
-        .ci-line-total { font-weight: 700; color: var(--accent); font-size: 1rem; }
+        .ci-line-total { font-weight: 700; color: #111827; font-size: 1rem; }
         .ci-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
         .qty-box { display: flex; align-items: center; border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; }
-        .qty-btn { width: 32px; height: 32px; background: #f1f1fb; border: none; font-size: 1.1rem; font-weight: 700; cursor: pointer; color: var(--text); transition: background 0.15s; display: flex; align-items: center; justify-content: center; }
+        .qty-btn { width: 32px; height: 32px; background: #f3f4f6; border: none; font-size: 1.1rem; font-weight: 700; cursor: pointer; color: var(--text); transition: background 0.15s; display: flex; align-items: center; justify-content: center; }
         .qty-btn:hover { background: var(--accent); color: #ffffff; }
         .qty-num { width: 36px; text-align: center; font-weight: 700; font-size: 0.95rem; border-left: 1.5px solid var(--border); border-right: 1.5px solid var(--border); line-height: 32px; }
         .ci-remove { background: none; border: 1.5px solid var(--border); color: var(--red); border-radius: 8px; padding: 5px 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
@@ -81,7 +81,7 @@ export default function Cart() {
         .cart-empty h3 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
         .cart-empty p { color: var(--muted); margin-bottom: 24px; }
         .cart-empty-btn { background: var(--accent); color: #ffffff; border: none; padding: 12px 28px; border-radius: 12px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.2s; }
-        .cart-empty-btn:hover { background: #4318d1; transform: translateY(-2px); }
+        .cart-empty-btn:hover { background: #111827; transform: translateY(-2px); }
         .cart-clear-bar { padding: 12px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; }
         .btn-clear-all { background: none; border: 1.5px solid var(--border); color: var(--red); padding: 7px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
         .btn-clear-all:hover { background: var(--red); color: #ffffff; border-color: var(--red); }
@@ -96,18 +96,18 @@ export default function Cart() {
         .cs-row .value { font-weight: 600; }
         .cs-row .free { color: var(--green); font-weight: 700; }
         .cs-free-note { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; font-size: 0.82rem; color: #166534; margin: 14px 0; display: flex; gap: 6px; align-items: center; }
-        .btn-checkout { width: 100%; background: linear-gradient(135deg, var(--accent), #4318d1); color: #ffffff; border: none; padding: 15px; border-radius: 12px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: all 0.2s; margin-top: 6px; }
-        .btn-checkout:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(67,24,209,0.35); }
-        .btn-checkout:disabled { background: #cdcedf; cursor: not-allowed; }
+        .btn-checkout { width: 100%; background: var(--accent); color: #ffffff; border: none; padding: 15px; border-radius: 12px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: all 0.2s; margin-top: 6px; }
+        .btn-checkout:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(17,24,39,0.21); }
+        .btn-checkout:disabled { background: #d1d5db; cursor: not-allowed; }
         .btn-shop-more { width: 100%; background: var(--brand); color: #ffffff; border: none; padding: 11px; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.95rem; cursor: pointer; margin-top: 10px; text-decoration: none; display: block; text-align: center; transition: background 0.2s; }
-        .btn-shop-more:hover { background: #272d56; }
+        .btn-shop-more:hover { background: #1f2937; }
         .cs-user { margin: 18px 22px 0; padding: 12px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; display: flex; align-items: center; gap: 10px; }
-        .cs-user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--green), #059669); color: #ffffff; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .cs-user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: #ffffff; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .cs-user-info { min-width: 0; }
         .cs-user-name { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .cs-user-sub { color: var(--muted); font-size: 0.78rem; }
-        .cs-login-note { margin: 18px 22px 0; padding: 10px 14px; background: #f6f3ff; border: 1px solid #d9ccff; border-radius: 10px; font-size: 0.83rem; color: #4318d1; text-align: center; }
-        .cs-login-note a { color: var(--accent); font-weight: 700; text-decoration: none; }
+        .cs-login-note { margin: 18px 22px 0; padding: 10px 14px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; font-size: 0.83rem; color: #111827; text-align: center; }
+        .cs-login-note a { color: #111827; font-weight: 700; text-decoration: none; }
         .cart-toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--brand); color: #ffffff; padding: 12px 24px; border-radius: 30px; font-weight: 600; font-size: 0.95rem; box-shadow: 0 8px 24px rgba(0,0,0,0.2); z-index: 9999; opacity: 0; transition: all 0.3s; white-space: nowrap; }
         .cart-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
       `}</style>

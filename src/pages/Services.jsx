@@ -5,8 +5,8 @@ const SERVICES = [
     icon: "⚡",
     title: "Electronics",
     tag: "Tech & Gadgets",
-    color: "#4318d1",
-    bg: "#f0f1f9",
+    color: "#111827",
+    bg: "#f3f4f6",
     desc: "Discover cutting-edge technology—from flagship smartphones to smart home innovations. All backed by comprehensive warranties and expert support.",
     features: ["Official warranties", "Expert setup support", "Same-day dispatch", "Price match guarantee"],
   },
@@ -14,8 +14,8 @@ const SERVICES = [
     icon: "👗",
     title: "Fashion",
     tag: "Clothing & Style",
-    color: "#4318d1",
-    bg: "#f0f0f8",
+    color: "#111827",
+    bg: "#f3f4f6",
     desc: "Express your style with our handpicked collections. From timeless essentials to bold statement pieces—fresh drops delivered weekly.",
     features: ["Free returns (30 days)", "Size guides & styling tips", "New drops weekly", "Authentic brands only"],
   },
@@ -23,7 +23,7 @@ const SERVICES = [
     icon: "🍽️",
     title: "Food & Grocery",
     tag: "Fresh Delivery",
-    color: "#10b981",
+    color: "#059669",
     bg: "#f0fdf4",
     desc: "Premium groceries and artisanal foods sourced locally and globally. Same-day delivery powered by our cold-chain network.",
     features: ["Same-day delivery", "Fresh & cold-chain", "Local & imported", "Subscription bundles"],
@@ -32,8 +32,8 @@ const SERVICES = [
     icon: "🎨",
     title: "Art & Decor",
     tag: "Creative Living",
-    color: "#4318d1",
-    bg: "#f6f3ff",
+    color: "#111827",
+    bg: "#f9fafb",
     desc: "Authentic artworks and handcrafted decor from Rwanda's finest artists. Each piece carries a unique story and cultural heritage.",
     features: ["Artist-authenticated", "Gift wrapping", "Custom framing", "Corporate orders"],
   },
@@ -41,8 +41,8 @@ const SERVICES = [
     icon: "💄",
     title: "Beauty",
     tag: "Skincare & Wellness",
-    color: "#4318d1",
-    bg: "#f1f1fb",
+    color: "#111827",
+    bg: "#f3f4f6",
     desc: "Elevate your self-care ritual with premium skincare and wellness essentials. Clean, dermatologist-tested formulas for every skin type.",
     features: ["Clean ingredients", "All skin types", "Expert recommendations", "Loyalty rewards"],
   },
@@ -50,8 +50,8 @@ const SERVICES = [
     icon: "🚚",
     title: "Express Delivery",
     tag: "Logistics",
-    color: "#4318d1",
-    bg: "#f6f3ff",
+    color: "#111827",
+    bg: "#f9fafb",
     desc: "Reliable delivery network spanning Kigali and beyond. Track every step of your journey from checkout to doorstep.",
     features: ["Real-time tracking", "Same-day in Kigali", "Nationwide shipping", "Secure packaging"],
   },
@@ -78,15 +78,15 @@ export default function Services() {
         @import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
 
         :root {
-          --brand: #0e122b;
-          --accent: #4318d1;
-          --accent-light: #6d3df0;
-          --green: #10b981;
-          --bg: #f1f1fb;
+          --brand: #111827;
+          --accent: #d4af37;
+          --accent-light: #e5c766;
+          --green: #059669;
+          --bg: #f3f4f6;
           --card: #ffffff;
-          --border: #ddddf0;
-          --text: #0e122b;
-          --muted: #666a89;
+          --border: #e5e7eb;
+          --text: #111827;
+          --muted: #6b7280;
           --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
           --shadow-md: 0 4px 20px rgba(0,0,0,0.08);
           --shadow-lg: 0 12px 48px rgba(0,0,0,0.12);
@@ -128,7 +128,7 @@ export default function Services() {
         .sv-animate-delay-4 { animation-delay: 0.4s; opacity: 0; }
 
         .sv-hero {
-          background: linear-gradient(135deg, #0a0d1e 0%, #19204b 50%, #0e122b 100%);
+          background: #111827;
           padding: 100px 24px 120px;
           text-align: center;
           position: relative;
@@ -139,8 +139,8 @@ export default function Services() {
           position: absolute;
           inset: 0;
           background: 
-            radial-gradient(ellipse at 30% 20%, rgba(67,24,209,0.15) 0%, transparent 60%),
-            radial-gradient(ellipse at 70% 80%, rgba(67,24,209,0.1) 0%, transparent 50%),
+            radial-gradient(ellipse at 30% 20%, rgba(17,24,39,0.15) 0%, transparent 60%),
+            radial-gradient(ellipse at 70% 80%, rgba(17,24,39,0.1) 0%, transparent 50%),
             radial-gradient(ellipse at 50% 50%, rgba(16,185,129,0.05) 0%, transparent 40%);
         }
         .sv-hero::after {
@@ -159,10 +159,10 @@ export default function Services() {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          background: rgba(67,24,209,0.12);
+          background: rgba(212,175,55,0.12);
           backdrop-filter: blur(10px);
-          border: 1px solid rgba(67,24,209,0.25);
-          color: var(--accent-light);
+          border: 1px solid rgba(212,175,55,0.3);
+          color: #D4AF37;
           font-size: 0.78rem;
           font-weight: 700;
           padding: 8px 18px;
@@ -173,7 +173,7 @@ export default function Services() {
           transition: var(--transition);
         }
         .sv-hero-badge:hover {
-          background: rgba(67,24,209,0.2);
+          background: rgba(17,24,39,0.2);
           transform: translateY(-2px);
         }
         .sv-hero h1 {
@@ -186,7 +186,7 @@ export default function Services() {
           letter-spacing: -0.02em;
         }
         .sv-hero h1 span { 
-          background: linear-gradient(135deg, #b9a5ff, #8f6bff);
+          background: #D4AF37;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
@@ -206,8 +206,8 @@ export default function Services() {
           flex-wrap: wrap;
         }
         .sv-btn-primary {
-          background: linear-gradient(135deg, var(--accent), #4318d1);
-          color: #ffffff;
+          background: var(--accent);
+          color: #111827;
           padding: 15px 32px;
           border-radius: var(--radius-sm);
           font-family: 'Syne', sans-serif;
@@ -218,13 +218,13 @@ export default function Services() {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          box-shadow: 0 4px 20px rgba(67,24,209,0.35);
+          box-shadow: 0 4px 20px rgba(17,24,39,0.21);
           border: none;
           cursor: pointer;
         }
         .sv-btn-primary:hover { 
           transform: translateY(-3px) scale(1.02); 
-          box-shadow: 0 8px 32px rgba(67,24,209,0.5);
+          box-shadow: 0 8px 32px rgba(17,24,39,0.22);
         }
         .sv-btn-secondary {
           background: rgba(255,255,255,0.06);
@@ -293,7 +293,7 @@ export default function Services() {
           font-family: 'Syne', sans-serif;
           font-size: 2.4rem;
           font-weight: 800;
-          background: linear-gradient(135deg, #b9a5ff, #8f6bff);
+          background: #D4AF37;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
@@ -317,9 +317,9 @@ export default function Services() {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          background: #f6f3ff;
-          border: 1px solid #d9ccff;
-          color: #4318d1;
+          background: #f9fafb;
+          border: 1px solid #e5e7eb;
+          color: #111827;
           font-size: 0.75rem;
           font-weight: 700;
           padding: 6px 14px;
@@ -330,7 +330,7 @@ export default function Services() {
           transition: var(--transition);
         }
         .sv-section-label:hover {
-          background: #efeaff;
+          background: #f3f4f6;
           transform: translateX(4px);
         }
         .sv-section-title {
@@ -343,7 +343,7 @@ export default function Services() {
           letter-spacing: -0.02em;
         }
         .sv-section-title span { 
-          background: linear-gradient(135deg, var(--accent), var(--accent-light));
+          background: var(--accent);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
@@ -410,7 +410,7 @@ export default function Services() {
           justify-content: center;
           font-size: 1.8rem;
           margin-bottom: 20px;
-          background: var(--ibg, #f6f3ff);
+          background: var(--ibg, #f9fafb);
           transition: var(--transition);
           position: relative;
           z-index: 1;
@@ -467,7 +467,7 @@ export default function Services() {
           width: 20px;
           height: 20px;
           border-radius: 50%;
-          background: var(--ibg, #f6f3ff);
+          background: var(--ibg, #f9fafb);
           color: var(--c, var(--accent));
           display: flex;
           align-items: center;
@@ -494,7 +494,7 @@ export default function Services() {
           left: 12%;
           right: 12%;
           height: 2px;
-          background: linear-gradient(90deg, var(--accent), #4318d1, var(--green));
+          background: var(--accent);
           z-index: 0;
           opacity: 0.2;
         }
@@ -517,8 +517,8 @@ export default function Services() {
           width: 80px;
           height: 80px;
           border-radius: 50%;
-          background: linear-gradient(135deg, var(--accent), #4318d1);
-          color: #ffffff;
+          background: var(--accent);
+          color: #111827;
           font-family: 'Syne', sans-serif;
           font-size: 1.2rem;
           font-weight: 800;
@@ -526,13 +526,13 @@ export default function Services() {
           align-items: center;
           justify-content: center;
           margin: 0 auto 20px;
-          box-shadow: 0 8px 32px rgba(67,24,209,0.3);
+          box-shadow: 0 8px 32px rgba(17,24,39,0.18);
           position: relative;
           transition: var(--transition);
         }
         .sv-step:hover .sv-step-num {
           transform: scale(1.05) rotate(-4deg);
-          box-shadow: 0 12px 40px rgba(67,24,209,0.4);
+          box-shadow: 0 12px 40px rgba(17,24,39,0.22);
         }
         .sv-step-emoji {
           position: absolute;
@@ -565,7 +565,7 @@ export default function Services() {
         }
 
         .sv-why {
-          background: linear-gradient(135deg, #0a0d1e 0%, #19204b 50%, #0e122b 100%);
+          background: #111827;
           padding: 80px 24px;
           position: relative;
           overflow: hidden;
@@ -575,8 +575,8 @@ export default function Services() {
           position: absolute;
           inset: 0;
           background: 
-            radial-gradient(ellipse at 20% 50%, rgba(67,24,209,0.08) 0%, transparent 50%),
-            radial-gradient(ellipse at 80% 50%, rgba(67,24,209,0.05) 0%, transparent 50%);
+            radial-gradient(ellipse at 20% 50%, rgba(17,24,39,0.08) 0%, transparent 50%),
+            radial-gradient(ellipse at 80% 50%, rgba(17,24,39,0.05) 0%, transparent 50%);
         }
         .sv-why-inner {
           max-width: 1200px;
@@ -590,9 +590,9 @@ export default function Services() {
         }
         @media (max-width: 768px) { .sv-why-inner { grid-template-columns: 1fr; gap: 48px; } }
         .sv-why-text .sv-section-label { 
-          background: rgba(67,24,209,0.12); 
-          border-color: rgba(67,24,209,0.2); 
-          color: var(--accent-light);
+          background: rgba(212,175,55,0.12); 
+          border-color: rgba(212,175,55,0.25); 
+          color: #D4AF37;
         }
         .sv-why-text .sv-section-title { color: #ffffff; }
         .sv-why-text .sv-section-sub { 
@@ -621,8 +621,8 @@ export default function Services() {
           width: 48px;
           height: 48px;
           border-radius: var(--radius-sm);
-          background: rgba(67,24,209,0.12);
-          border: 1px solid rgba(67,24,209,0.15);
+          background: rgba(17,24,39,0.12);
+          border: 1px solid rgba(17,24,39,0.15);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -631,7 +631,7 @@ export default function Services() {
           transition: var(--transition);
         }
         .sv-why-item:hover .sv-why-icon {
-          background: rgba(67,24,209,0.2);
+          background: rgba(17,24,39,0.2);
           transform: scale(1.05);
         }
         .sv-why-item-title {
@@ -664,13 +664,13 @@ export default function Services() {
         .sv-why-card:hover {
           background: rgba(255,255,255,0.08);
           transform: translateY(-4px);
-          border-color: rgba(67,24,209,0.2);
+          border-color: rgba(17,24,39,0.2);
         }
         .sv-why-card-val {
           font-family: 'Syne', sans-serif;
           font-size: 2rem;
           font-weight: 800;
-          background: linear-gradient(135deg, #b9a5ff, #8f6bff);
+          background: #D4AF37;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
@@ -684,7 +684,7 @@ export default function Services() {
         }
 
         .sv-cta {
-          background: linear-gradient(135deg, var(--accent), #4318d1);
+          background: #1f2937;
           padding: 64px 24px;
           text-align: center;
           position: relative;
@@ -727,7 +727,7 @@ export default function Services() {
         }
         .sv-cta-btn-w {
           background: #ffffff;
-          color: #4318d1;
+          color: #111827;
           padding: 15px 32px;
           border-radius: var(--radius-sm);
           font-family: 'Syne', sans-serif;
@@ -775,9 +775,9 @@ export default function Services() {
           </div>
         </section>
 
-        <div className="sv-wave" style={{ background: "#f1f1fb" }}>
+        <div className="sv-wave" style={{ background: "#f3f4f6" }}>
           <svg viewBox="0 0 1440 64" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0,32 C360,64 1080,0 1440,32 L1440,64 L0,64 Z" fill="#0e122b" />
+            <path d="M0,32 C360,64 1080,0 1440,32 L1440,64 L0,64 Z" fill="#111827" />
           </svg>
         </div>
 

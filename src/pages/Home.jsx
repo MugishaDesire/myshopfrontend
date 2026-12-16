@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import api from "../api/axios.jsx";
+import usePagination from "../hooks/usePagination.js";
+import Pagination from "../components/Pagination.jsx";
 import useCart from "../hooks/useCart.js";
 import useCheckout from "../hooks/useCheckout.js";
 import useWishlist from "../hooks/useWishlist.js";
@@ -105,6 +107,7 @@ export default function Home() {
   }, [location.state]);
 
   const filteredProducts = filterProducts(products, { search, category: selectedCategory, priceRange, sortBy });
+  const productsPager = usePagination(filteredProducts, 10, `${search}|${selectedCategory}|${priceRange}|${sortBy}`);
   const cartTotal = total.toFixed(2);
 
   return (
@@ -141,7 +144,7 @@ export default function Home() {
                 <button type="button" className="ms-btn" onClick={clearFilters}>Clear Filters</button>
               </div>
             ) : (
-              filteredProducts.map((p) => (
+              productsPager.pageItems.map((p) => (
                 <ProductCard
                   key={p.id}
                   product={p}
@@ -154,6 +157,7 @@ export default function Home() {
                 />
               ))
             )}
+            {!loading && <Pagination pagination={productsPager} label="products" scrollTargetRef={productsRef} />}
           </div>
         </section>
 

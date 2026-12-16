@@ -344,10 +344,10 @@ const Ulogin = ({ onLogin }) => {
                       >
                   
                     <svg width="16" height="16" viewBox="0 0 48 48" style={{ flexShrink: 0 }}>
-                      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                      <path fill="#4318d1" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                      <path fill="#4318d1" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                      <path fill="#ea4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                      <path fill="#4285f4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                      <path fill="#fbbc05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                      <path fill="#34a853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
                     </svg>
                     Continue with Google
                   </button>
@@ -390,7 +390,7 @@ const Ulogin = ({ onLogin }) => {
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         .login-page {
           min-height: 100vh;
-          background: #eaeaf6;
+          background: #f3f4f6;
           font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
           display: flex;
           align-items: center;
@@ -408,19 +408,19 @@ const Ulogin = ({ onLogin }) => {
           align-items: center;
           gap: 6px;
           text-decoration: none;
-          color: #4b4e65;
+          color: #4b5563;
           font-size: 13px;
           font-weight: 500;
           background: white;
-          border: 1px solid #ddddf0;
+          border: 1px solid #e5e7eb;
           border-radius: 50px;
           padding: 7px 14px;
           transition: all .2s;
         }
         .back-home-link:hover {
-          background: #f1f1fb;
-          border-color: #cdcedf;
-          color: #161c43;
+          background: #f3f4f6;
+          border-color: #d1d5db;
+          color: #111827;
         }
         .login-container {
           display: flex;
@@ -433,7 +433,7 @@ const Ulogin = ({ onLogin }) => {
         .login-card {
           background: white;
           border-radius: 16px;
-          border: 1px solid #ddddf0;
+          border: 1px solid #e5e7eb;
           width: 100%;
           max-width: 420px;
           overflow: hidden;
@@ -448,24 +448,24 @@ const Ulogin = ({ onLogin }) => {
           30%,60%,90% { transform: translateX(6px); }
         }
         .login-header {
-          background: #121736;
+          background: #1f2937;
           padding: 1.5rem 1.75rem 1.35rem;
         }
         .header-inner { display: flex; flex-direction: column; gap: 4px; }
         .logo-wrap { display: flex; align-items: center; gap: 10px; }
         .logo-icon {
           width: 34px; height: 34px;
-          // background: #4318d1;
+          // background: #111827;
           border-radius: 8px;
           display: flex; align-items: center; justify-content: center;
           flex-shrink: 0;
         }
-        .header-sub { font-size: 13px; color: #9294ba; padding-left: 44px; }
+        .header-sub { font-size: 13px; color: #6b7280; padding-left: 44px; }
         .login-body { padding: 1.5rem 1.75rem 1.75rem; }
         .role-tabs {
           display: flex;
           gap: 6px;
-          background: #edeef8;
+          background: #f3f4f6;
           border-radius: 10px;
           padding: 4px;
           margin-bottom: 1.25rem;
@@ -482,17 +482,17 @@ const Ulogin = ({ onLogin }) => {
           align-items: center;
           justify-content: center;
           gap: 6px;
-          color: #666a89;
+          color: #6b7280;
           background: transparent;
           transition: all .18s;
         }
-        .role-tab:hover:not(:disabled) { color: #161c43; }
+        .role-tab:hover:not(:disabled) { color: #111827; }
         .role-tab.active {
           background: white;
           box-shadow: 0 1px 4px rgba(0,0,0,.1);
         }
-        .role-tab.active-user  { color: #4318d1; }
-        .role-tab.active-courier { color: #2e0f9e; }
+        .role-tab.active-user  { color: #111827; }
+        .role-tab.active-courier { color: #111827; }
         .role-tab:disabled { opacity: .5; cursor: not-allowed; }
         .info-banner, .error-banner {
           display: flex;
@@ -504,7 +504,7 @@ const Ulogin = ({ onLogin }) => {
           line-height: 1.5;
           margin-bottom: 1rem;
         }
-        .info-banner  { background: #e2e2f2; color: #4318d1; border: 1px solid #cecfea; }
+        .info-banner  { background: #e5e7eb; color: #111827; border: 1px solid #d1d5db; }
         .error-banner { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
         .info-banner svg, .error-banner svg { flex-shrink: 0; margin-top: 1px; }
         .field { margin-bottom: 1.1rem; }
@@ -514,7 +514,7 @@ const Ulogin = ({ onLogin }) => {
           outline: none;
           background: transparent;
           font-size: 14px;
-          color: #161c43;
+          color: #111827;
           padding: 11px 10px 11px 0;
           min-width: 0;
           font-family: inherit;
@@ -525,7 +525,7 @@ const Ulogin = ({ onLogin }) => {
           border: none;
           padding: 0 10px;
           cursor: pointer;
-          color: #9294ba;
+          color: #6b7280;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -534,9 +534,9 @@ const Ulogin = ({ onLogin }) => {
           transition: color .15s;
           outline: none;
         }
-        .eye-btn:hover:not(:disabled) { color: #4b4e65; }
+        .eye-btn:hover:not(:disabled) { color: #4b5563; }
         .eye-btn:focus-visible {
-          outline: 2px solid #6d3df0;
+          outline: 2px solid #D4AF37;
           outline-offset: -2px;
           border-radius: 6px;
         }
@@ -552,18 +552,18 @@ const Ulogin = ({ onLogin }) => {
           align-items: center;
           gap: 7px;
           font-size: 13px;
-          color: #4b4e65;
+          color: #4b5563;
           cursor: pointer;
           user-select: none;
         }
         .remember-label input[type="checkbox"] {
           width: 15px;
           height: 15px;
-          accent-color: #4318d1;
+          accent-color: #111827;
           cursor: pointer;
         }
         .forgot-link {
-          color: #4318d1;
+          color: #111827;
           font-size: 13px;
           font-weight: 500;
           text-decoration: none;
@@ -585,11 +585,11 @@ const Ulogin = ({ onLogin }) => {
           transition: all .2s;
           font-family: inherit;
         }
-        .submit-btn.user    { background: #4318d1; }
-        .submit-btn.courier { background: #2e0f9e; }
-        .submit-btn.user:hover:not(:disabled)    { background: #4318d1; }
-        .submit-btn.courier:hover:not(:disabled) { background: #2e0f9e; }
-        .submit-btn.loading { background: #9294ba !important; }
+        .submit-btn.user    { background: #111827; }
+        .submit-btn.courier { background: #111827; }
+        .submit-btn.user:hover:not(:disabled)    { background: #111827; }
+        .submit-btn.courier:hover:not(:disabled) { background: #111827; }
+        .submit-btn.loading { background: #9ca3af !important; }
         .spinner {
           width: 16px; height: 16px;
           border: 2px solid rgba(255,255,255,.35);
@@ -599,47 +599,47 @@ const Ulogin = ({ onLogin }) => {
           flex-shrink: 0;
         }
         .google-btn:hover:not(:disabled) {
-          background: #f1f1fb;
-          border-color: #bcbdd4;
+          background: #f3f4f6;
+          border-color: #d1d5db;
         }
         .google-btn:disabled { opacity: .5; cursor: not-allowed; }
         .signup-text {
           text-align: center;
           font-size: 13px;
-          color: #666a89;
+          color: #6b7280;
           margin-bottom: .9rem;
         }
-        .signup-text a { color: #4318d1; font-weight: 600; text-decoration: none; }
+        .signup-text a { color: #111827; font-weight: 600; text-decoration: none; }
         .signup-text a:hover { text-decoration: underline; }
         .guest-section { text-align: center; }
         .guest-link {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          color: #666a89;
+          color: #6b7280;
           text-decoration: none;
           font-size: 13px;
           font-weight: 500;
           padding: 8px 16px;
-          border: 1px solid #ddddf0;
+          border: 1px solid #e5e7eb;
           border-radius: 50px;
           transition: all .18s;
         }
         .guest-link:hover {
-          background: #f1f1fb;
-          border-color: #cdcedf;
-          color: #161c43;
+          background: #f3f4f6;
+          border-color: #d1d5db;
+          color: #111827;
         }
         .courier-hint {
           display: flex;
           align-items: flex-start;
           gap: 8px;
-          background: #f6f3ff;
-          border: 1px solid #d9ccff;
+          background: #f9fafb;
+          border: 1px solid #e5e7eb;
           border-radius: 8px;
           padding: 10px 12px;
           font-size: 12.5px;
-          color: #2e0f9e;
+          color: #111827;
           line-height: 1.55;
           margin-top: 1rem;
         }

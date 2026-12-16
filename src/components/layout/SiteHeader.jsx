@@ -49,7 +49,7 @@ export default function SiteHeader({
     <header className="ms-header">
       <div className="ms-container ms-header-top">
         <Link to="/" className="ms-logo">
-          <span className="ms-logo-mark">♥</span>
+          <span className="ms-logo-mark">🛍️</span>
           <span><b>MyShop</b><small>Shop Smart, Live Better</small></span>
         </Link>
 

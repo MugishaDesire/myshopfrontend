@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
+import usePagination from "../hooks/usePagination.js";
+import Pagination from "../components/Pagination.jsx";
 import useCart from "../hooks/useCart.js";
 import useWishlist from "../hooks/useWishlist.js";
 import useCheckout from "../hooks/useCheckout.js";
@@ -10,6 +12,8 @@ import { getUser } from "../utils/storage.js";
 export default function Wishlist() {
   const [user] = useState(getUser);
   const { wishlist, removeFromWishlist: removeSaved, clearWishlist } = useWishlist();
+  const wishlistPager = usePagination(wishlist);
+  const gridRef = useRef(null);
   const { cart, count: totalItemsInCart, addToCart: addItem, quantityOf } = useCart();
   const { buyNow, checkout } = useCheckout();
   const [notification, setNotification] = useState(null);
@@ -123,8 +127,8 @@ export default function Wishlist() {
               </div>
             </div>
           ) : (
-            <div className="wl-grid">
-              {wishlist.map((item) => (
+            <div className="wl-grid" ref={gridRef}>
+              {wishlistPager.pageItems.map((item) => (
                 <ProductCard
                   key={item.id}
                   product={item}
@@ -137,6 +141,7 @@ export default function Wishlist() {
                   onToggleWishlist={removeFromWishlist}
                 />
               ))}
+              <Pagination pagination={wishlistPager} label="products" scrollTargetRef={gridRef} />
             </div>
           )}
         </div>
@@ -174,7 +179,7 @@ export default function Wishlist() {
 
         .wl-page {
           min-height: 100vh;
-          background: #f0f1f9;
+          background: #f3f4f6;
           font-family: 'Mulish', sans-serif;
           padding-bottom: 6rem;
         }
@@ -197,8 +202,8 @@ export default function Wishlist() {
           from { opacity: 0; transform: translateX(80px); }
           to   { opacity: 1; transform: translateX(0); }
         }
-        .notif-success { background: #161c43; color: white; }
-        .notif-info    { background: #edeef8; color: #4b4e65; border: 1px solid #ddddf0; }
+        .notif-success { background: #1f2937; color: white; }
+        .notif-info    { background: #f3f4f6; color: #4b5563; border: 1px solid #e5e7eb; }
 
         /* ── NAV ── */
         .wl-nav {
@@ -220,7 +225,7 @@ export default function Wishlist() {
         }
         .wl-nav-back {
           text-decoration: none;
-          color: #4318d1;
+          color: #111827;
           font-weight: 700;
           font-size: 0.875rem;
           transition: gap 0.2s;
@@ -231,7 +236,7 @@ export default function Wishlist() {
           font-family: 'Syne', sans-serif;
           font-size: 1.3rem;
           font-weight: 800;
-          color: #161c43;
+          color: #111827;
         }
         .wl-nav-right {
           display: flex;
@@ -247,7 +252,7 @@ export default function Wishlist() {
           position: absolute;
           top: -6px;
           right: -8px;
-          background: #4318d1;
+          background: #111827;
           color: #ffffff;
           font-size: 0.65rem;
           font-weight: 800;
@@ -262,7 +267,7 @@ export default function Wishlist() {
         .wl-avatar {
           width: 36px;
           height: 36px;
-          background: linear-gradient(135deg, #4318d1 0%, #2e0f9e 100%);
+          background: #111827;
           color: #ffffff;
           border-radius: 50%;
           display: flex;
@@ -276,8 +281,8 @@ export default function Wishlist() {
 
         /* ── HERO ── */
         .wl-hero {
-          background: linear-gradient(135deg, #f7f7fd 0%, #f0f1f9 60%, #dfdff1 100%);
-          border-bottom: 2px solid #cdcedf;
+          background: #f9fafb;
+          border-bottom: 2px solid #d1d5db;
           padding: 3rem 2rem 2.5rem;
           position: relative;
           overflow: hidden;
@@ -297,12 +302,12 @@ export default function Wishlist() {
           font-family: 'Syne', sans-serif;
           font-size: 2.8rem;
           font-weight: 800;
-          color: #23284d;
+          color: #111827;
           line-height: 1;
           margin-bottom: 0.5rem;
         }
         .wl-hero-sub {
-          color: #23284d;
+          color: #111827;
           font-size: 1rem;
           font-weight: 500;
           opacity: 0.8;
@@ -313,7 +318,7 @@ export default function Wishlist() {
           flex-wrap: wrap;
         }
         .btn-move-all {
-          background: #4318d1;
+          background: #111827;
           color: #ffffff;
           border: none;
           padding: 0.75rem 1.5rem;
@@ -323,13 +328,13 @@ export default function Wishlist() {
           cursor: pointer;
           font-family: 'Mulish', sans-serif;
           transition: all 0.2s;
-          box-shadow: 0 4px 14px rgba(67,24,209,0.35);
+          box-shadow: 0 4px 14px rgba(17,24,39,0.21);
         }
-        .btn-move-all:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(67,24,209,0.45); }
+        .btn-move-all:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(17,24,39,0.22); }
         .btn-clear-all {
           background: white;
-          color: #4318d1;
-          border: 2px solid #cdcedf;
+          color: #111827;
+          border: 2px solid #d1d5db;
           padding: 0.75rem 1.5rem;
           border-radius: 50px;
           font-weight: 700;
@@ -338,7 +343,7 @@ export default function Wishlist() {
           font-family: 'Mulish', sans-serif;
           transition: all 0.2s;
         }
-        .btn-clear-all:hover { border-color: #6d3df0; background: #f7f7fd; }
+        .btn-clear-all:hover { border-color: #111827; background: #f9fafb; }
 
         /* Floating hearts */
         .wl-hero-deco { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
@@ -367,7 +372,7 @@ export default function Wishlist() {
           padding: 5rem 2rem;
           background: white;
           border-radius: 24px;
-          border: 2px dashed #cdcedf;
+          border: 2px dashed #d1d5db;
         }
         .empty-heart {
           font-size: 5rem;
@@ -382,13 +387,13 @@ export default function Wishlist() {
           font-family: 'Syne', sans-serif;
           font-size: 1.8rem;
           font-weight: 800;
-          color: #161c43;
+          color: #111827;
           margin-bottom: 0.75rem;
         }
-        .wl-empty p { color: #666a89; font-size: 1rem; margin-bottom: 2rem; max-width: 380px; margin-left: auto; margin-right: auto; }
+        .wl-empty p { color: #6b7280; font-size: 1rem; margin-bottom: 2rem; max-width: 380px; margin-left: auto; margin-right: auto; }
         .empty-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
         .btn-browse {
-          background: #4318d1;
+          background: #111827;
           color: #ffffff;
           text-decoration: none;
           padding: 0.8rem 2rem;
@@ -396,21 +401,21 @@ export default function Wishlist() {
           font-weight: 700;
           font-size: 0.9rem;
           transition: all 0.2s;
-          box-shadow: 0 4px 14px rgba(67,24,209,0.3);
+          box-shadow: 0 4px 14px rgba(17,24,39,0.18);
         }
-        .btn-browse:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(67,24,209,0.4); }
+        .btn-browse:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(17,24,39,0.22); }
         .btn-browse-outline {
           background: white;
-          color: #4318d1;
+          color: #111827;
           text-decoration: none;
           padding: 0.8rem 2rem;
           border-radius: 50px;
           font-weight: 700;
           font-size: 0.9rem;
-          border: 2px solid #cdcedf;
+          border: 2px solid #d1d5db;
           transition: all 0.2s;
         }
-        .btn-browse-outline:hover { border-color: #6d3df0; background: #f7f7fd; }
+        .btn-browse-outline:hover { border-color: #D4AF37; background: #f9fafb; }
 
         /* ── GRID ── */
         .wl-grid {
@@ -446,7 +451,7 @@ export default function Wishlist() {
           bottom: 0;
           left: 0;
           right: 0;
-          background: linear-gradient(135deg, #161c43 0%, #0e122b 100%);
+          background: #1f2937;
           padding: 1rem 2rem;
           z-index: 200;
           box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
@@ -463,7 +468,7 @@ export default function Wishlist() {
           font-size: 0.95rem;
         }
         .cta-checkout {
-          background: #4318d1;
+          background: #111827;
           color: #ffffff;
           border: none;
           padding: 0.75rem 2rem;
@@ -474,9 +479,9 @@ export default function Wishlist() {
           font-family: 'Mulish', sans-serif;
           transition: all 0.2s;
           white-space: nowrap;
-          box-shadow: 0 4px 14px rgba(67,24,209,0.4);
+          box-shadow: 0 4px 14px rgba(17,24,39,0.22);
         }
-        .cta-checkout:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(67,24,209,0.5); }
+        .cta-checkout:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(17,24,39,0.22); }
 
         /* ── RESPONSIVE ── */
         @media (max-width: 768px) {

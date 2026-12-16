@@ -49,10 +49,10 @@ export function groupOrders(orders, products) {
 export function getStatusColor(status = "") {
   switch (status.toLowerCase()) {
     case "delivered": return { bg: "#d1fae5", text: "#047857" };
-    case "assigned":  return { bg: "#cdcedf", text: "#141a3d" };
-    case "paid":      return { bg: "#dfdff1", text: "#2a315e" };
-    case "pending":   return { bg: "#efeaff", text: "#2e0f9e" };
-    case "shipped":   return { bg: "#dfdff1", text: "#2a315e" };
-    default:          return { bg: "#f0f1f9", text: "#4a4d64" };
+    case "assigned":  return { bg: "#d1d5db", text: "#1f2937" };
+    case "paid":      return { bg: "#e5e7eb", text: "#374151" };
+    case "pending":   return { bg: "#f3f4f6", text: "#111827" };
+    case "shipped":   return { bg: "#e5e7eb", text: "#374151" };
+    default:          return { bg: "#f3f4f6", text: "#4b5563" };
   }
 }
