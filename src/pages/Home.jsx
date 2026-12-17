@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import api from "../api/axios.jsx";
-import usePagination from "../hooks/usePagination.js";
-import Pagination from "../components/Pagination.jsx";
 import useCart from "../hooks/useCart.js";
 import useCheckout from "../hooks/useCheckout.js";
 import useWishlist from "../hooks/useWishlist.js";
@@ -18,6 +16,8 @@ import FilterDrawer from "../components/home/FilterDrawer.jsx";
 import CartDrawer from "../components/home/CartDrawer.jsx";
 import { PromoBanners, Perks, Testimonials, Newsletter } from "../components/home/PromoSections.jsx";
 import "../components/home/home.css";
+
+const BATCH = 10; // products added by each "More Products" click (2 rows of 5)
 
 export default function Home() {
   const [products, setProducts] = useState([]);
@@ -107,7 +107,16 @@ export default function Home() {
   }, [location.state]);
 
   const filteredProducts = filterProducts(products, { search, category: selectedCategory, priceRange, sortBy });
-  const productsPager = usePagination(filteredProducts, 10, `${search}|${selectedCategory}|${priceRange}|${sortBy}`);
+
+  // ── "More Products" ────────────────────────────────────
+  // The count is remembered together with the filters it belongs to,
+  // so changing a filter or searching starts again from the first batch.
+  const filterKey = `${search}|${selectedCategory}|${priceRange}|${sortBy}`;
+  const [more, setMore] = useState({ key: "", count: BATCH });
+  const visibleCount = more.key === filterKey ? more.count : BATCH;
+  const visibleProducts = filteredProducts.slice(0, visibleCount);
+  const remaining = filteredProducts.length - visibleProducts.length;
+  const showMore = () => setMore({ key: filterKey, count: visibleCount + BATCH });
   const cartTotal = total.toFixed(2);
 
   return (
@@ -144,7 +153,7 @@ export default function Home() {
                 <button type="button" className="ms-btn" onClick={clearFilters}>Clear Filters</button>
               </div>
             ) : (
-              productsPager.pageItems.map((p) => (
+              visibleProducts.map((p) => (
                 <ProductCard
                   key={p.id}
                   product={p}
@@ -157,8 +166,14 @@ export default function Home() {
                 />
               ))
             )}
-            {!loading && <Pagination pagination={productsPager} label="products" scrollTargetRef={productsRef} />}
           </div>
+
+          {!loading && remaining > 0 && (
+            <div className="ms-more">
+              <button type="button" className="ms-btn" onClick={showMore}>More Products ↓</button>
+              {/* <small className="ms-meta">Showing {visibleProducts.length} of {filteredProducts.length}</small> */}
+            </div>
+          )}
         </section>
 
         <PromoBanners deal={products[0]} onAddToCart={addToCart} onBuyNow={buyNow} onShopNow={scrollToProducts} />

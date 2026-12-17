@@ -2,7 +2,7 @@
 
 /* Header shared by Home, About, Services and Contact. Scoped to .ms-header so it can't restyle the pages. */
 .ms-header { --primary:#111827; --primary-2:#374151; --dark:#1f2937; --muted:#6b7280; --line:#e5e7eb; --soft:#f3f4f6;
-  position:sticky; top:0; z-index:50; background:#ffffff; padding-bottom:6px; color:var(--dark); text-align:left;
+  position:sticky; top:0; z-index:50; background:#ffffff; color:var(--dark); text-align:left;
   font-family:'Plus Jakarta Sans',sans-serif; box-shadow:0 1px 0 var(--line); }
 .ms-header *, .ms-header *::before, .ms-header *::after { box-sizing:border-box; margin:0; padding:0; }
 .ms-header button, .ms-header input { font:inherit; color:inherit; }
@@ -25,38 +25,8 @@
 .ms-header-actions > * { position:relative; display:flex; align-items:center; gap:5px; font-size:.8rem; font-weight:600; }
 .ms-header-actions em { position:absolute; top:-9px; left:11px; min-width:17px; height:17px; border-radius:9px; background:#ef4444; color:#ffffff; font-size:.65rem; font-style:normal; display:grid; place-items:center; }
 
-/* Purple bar: Menu toggle + the four page links */
-.ms-header .ms-navbar { position:relative; display:flex; align-items:center; gap:14px; background:#111827; border-radius:12px; padding:5px; color:#ffffff; }
-.ms-header .ms-menu { flex-shrink:0; }
-.ms-header .ms-all-btn { position:relative; display:flex; align-items:center; gap:8px; padding:8px 16px; border-radius:8px; background:rgba(255,255,255,.14); color:#ffffff; font-weight:700; font-size:.82rem; white-space:nowrap; transition:background .15s; }
-.ms-header .ms-all-btn:hover, .ms-header .ms-all-btn.open { background:rgba(255,255,255,.26); }
-.ms-header .ms-dot { position:absolute; top:4px; right:4px; width:8px; height:8px; border-radius:50%; background:#D4AF37; }
-.ms-header .ms-nav-links { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
-.ms-header .ms-nav-links::-webkit-scrollbar { display:none; }
-.ms-header .ms-nav-links a { display:flex; align-items:center; gap:6px; padding:8px 14px; border-radius:8px; color:#ffffff; font-size:.82rem; font-weight:600; white-space:nowrap; }
-.ms-header .ms-nav-links a.active, .ms-header .ms-nav-links a:hover { background:rgba(255,255,255,.12); color:#ffffff; }
-.ms-header .ms-nav-links a.active { box-shadow:inset 0 -2px 0 #D4AF37; border-radius:8px 8px 0 0; }
-
-/* The panel that opens from the Menu toggle */
-.ms-header .ms-menu-panel { position:absolute; top:calc(100% + 8px); left:0; right:0; z-index:60; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px 24px;
-  padding:18px 20px; background:#ffffff; color:var(--dark); border:1px solid var(--line); border-radius:14px; box-shadow:0 18px 40px rgba(17,24,39,.2);
-  max-height:min(72vh,560px); overflow-y:auto; opacity:0; visibility:hidden; transform:translateY(-6px); transition:opacity .18s, transform .18s, visibility .18s; }
-.ms-header .ms-menu-panel.open { opacity:1; visibility:visible; transform:none; }
-.ms-header .ms-menu-col { display:flex; flex-direction:column; gap:2px; min-width:0; }
-.ms-header .ms-menu-col h4 { padding:0 10px; margin-bottom:6px; font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
-.ms-header .ms-menu-item { display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px; border-radius:9px; font-size:.88rem; font-weight:600; text-align:left; color:var(--dark); }
-.ms-header .ms-menu-item:hover,.ms-header .ms-menu-item.here { background:var(--soft); color:#111827; }
-.ms-header .ms-menu-item.out { color:#dc2626; }
-.ms-header .ms-menu-item.out:hover { background:#fef2f2; color:#dc2626; }
-.ms-header .ms-menu-item em { margin-left:auto; min-width:20px; padding:1px 7px; border-radius:10px; background:var(--primary); color:#ffffff; font-size:.68rem; font-style:normal; text-align:center; }
-.ms-header .ms-menu-emoji { width:18px; text-align:center; font-size:1rem; line-height:1; }
-
 @media (max-width:760px) {
   .ms-header-top { flex-wrap:wrap; gap:10px; }
   .ms-header .ms-search { order:3; flex-basis:100%; max-width:none; }
   .ms-header-actions span { display:none; }
-  .ms-header .ms-navbar { gap:8px; }
-  .ms-header .ms-menu-panel { grid-template-columns:1fr; }
 }
-
-.ms-header .ms-menu-col h4.ms-menu-sub { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); border-radius:0; }

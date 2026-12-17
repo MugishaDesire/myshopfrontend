@@ -1,9 +1,7 @@
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Icon from "../Icon.jsx";
-import NavMenu from "./NavMenu.jsx";
 import useSiteState from "../../hooks/useSiteState.js";
-import { PAGES } from "./menuData.js";
 import "./site-header.css";
 
 /*
@@ -14,7 +12,6 @@ import "./site-header.css";
 export default function SiteHeader({
   user: userProp, cartCount: cartCountProp, cartTotal: cartTotalProp, wishlistCount: wishlistCountProp,
   search, setSearch, onSearchSubmit, onOpenCart,
-  selectedCategory, onSelectCategory, onOpenFilters, hasActiveFilters,
 }) {
   const site = useSiteState();
   const navigate = useNavigate();
@@ -72,22 +69,6 @@ export default function SiteHeader({
         </nav>
       </div>
 
-      <div className="ms-container">
-        <div className="ms-navbar">
-          <NavMenu
-            user={user} cartCount={cartCount} wishlistCount={wishlistCount}
-            selectedCategory={selectedCategory} onSelectCategory={onSelectCategory}
-            onOpenFilters={onOpenFilters} hasActiveFilters={hasActiveFilters}
-          />
-          <div className="ms-nav-links">
-            {PAGES.map((p) => (
-              <NavLink key={p.to} to={p.to} end className={({ isActive }) => (isActive ? "active" : "")}>
-                <Icon name={p.icon} size={16} /> {p.label}
-              </NavLink>
-            ))}
-          </div>
-        </div>
-      </div>
     </header>
   );
 }
